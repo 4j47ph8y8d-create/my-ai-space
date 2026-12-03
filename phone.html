@@ -1918,7 +1918,7 @@ async function generateMoments(role, pd) {
     var _currentTimeStr = String(_nowObj.getHours()).padStart(2, '0') + ':' + String(_nowObj.getMinutes()).padStart(2, '0');
     var _currentDateStr = _nowObj.getFullYear() + '-' + String(_nowObj.getMonth() + 1).padStart(2, '0') + '-' + String(_nowObj.getDate()).padStart(2, '0');
 
-    var sys = '你是' + role.name + '。请生成 2-3 条符合你人设的朋友圈动态，可以包含思念、日常、心情。有些可以是"仅自己可见"。\n\n' +
+    var sys = '你是' + role.name + '。请生成 1 条符合你人设的朋友圈动态，可以是思念、日常、心情或随手分享，也可以是"仅自己可见"。\n\n' +
         '【当前时间】现在是 ' + _currentDateStr + ' ' + _currentTimeStr + '\n' +
         '⚠️ 每条动态必须【时间与内容吻合】：\n' +
         '- 如果内容提到"晚霞/日落/黄昏/傍晚"，时间应该是 17:00-19:30\n' +
@@ -1928,10 +1928,10 @@ async function generateMoments(role, pd) {
         '- 如果内容是"日常/感慨/心情"，就正常分配 08:00-22:00 之间的时间\n' +
         '- 绝对不能出现"晚霞内容 + 中午时间"这种矛盾！\n\n' +
         '【配图决策规则 - 非常重要】\n' +
-        '你需要为每条动态判断是否需要配图：\n' +
+        '你需要为这条动态判断是否需要配图：\n' +
         '1. 如果内容适合用图片表达（分享风景、食物、宠物、自拍、物品、日常片段、街景、天空等），设 needImage=true\n' +
         '2. 如果是纯粹的心情抒发、思念、感慨、文字游戏，设 needImage=false\n' +
-        '3. 3 条动态里最多 1-2 条配图，不要每条都配\n' +
+        '3. 配不配图由你根据内容自然判断，不用刻意配图\n' +
         '4. 配图应该非常自然，符合真实生活场景（比如"做了顿好吃的"配一张菜肴图，"今天散步"配一张街景）\n\n' +
         '【如果需要配图，还要提供】\n' +
         '- imageType：图片类型，只能从这几个里选一个：selfie(自拍，人物正面出镜)、scene(风景/场景/街景)、food(食物/饮品)、item(物品/书本/礼物)、pet(宠物)、other(其他)\n' +
@@ -1945,7 +1945,7 @@ async function generateMoments(role, pd) {
 
     var prompt = '人设：' + (role.persona || '') + '\n背景：' + (role.background || '') +
         '\n最近对话：\n' + recent +
-        '\n\n返回JSON（严格按格式）：\n' +
+        '\n\n只生成 1 条，返回JSON（严格按格式）：\n' +
         '{\n' +
         '  "moments": [\n' +
         '    {\n' +
@@ -1969,7 +1969,7 @@ async function generateMoments(role, pd) {
         var today = new Date();
         var fallbackBaseTime = Date.now();
         var cumulativeOffset = 0;
-        newMoments = json.moments.map(function(m, idx) {
+        newMoments = json.moments.slice(0, 1).map(function(m, idx) {
             var needImg = !!m.needImage;
             var validTypes = ['selfie', 'scene', 'food', 'item', 'pet', 'other'];
             var imgType = validTypes.indexOf(m.imageType) !== -1 ? m.imageType : 'scene';
@@ -2020,13 +2020,18 @@ async function generateMoments(role, pd) {
 
 async function generateTrajectory(role, pd) {
     var lastGen = pd.lastGenerated.trajectory;
-    if (lastGen && Date.now() - new Date(lastGen).getTime() < 24 * 60 * 60 * 1000) return pd.trajectory || [];
+    if (lastGen && Date.now() - new Date(lastGen).getTime() < 8 * 60 * 60 * 1000) return pd.trajectory || [];
     var recent = (role.messages || []).slice(-15).map(function(m) {
         return (m.role === 'user' ? '用户' : role.name) + '：' + (m.content || '').substring(0, 80);
     }).join('\n');
-    var sys = '你是' + role.name + '。根据你的人设背景和最近对话，生成你今天一天的行动轨迹。地点要符合人设。';
-    var prompt = '人设：' + (role.persona || '') + '\n背景：' + (role.background || '') + '\n对话：' + recent +
-        '\n\n返回JSON：{"trajectory": [{"time": "08:00", "location": "", "event": ""}]}，5-7个时间点。';
+    var sys = '你是' + role.name + '。根据人设背景、最近对话和你们当前的相处状态，生成 ta 今天从早到晚的行动轨迹。';
+    var prompt = '人设：' + (role.persona || '') + '\n背景：' + (role.background || '') + '\n最近对话：\n' + recent +
+        '\n\n要求：\n' +
+        '1. 先从最近对话判断 ta 现在身处哪里（家里/公司/店里/街上/车里/户外等）；轨迹最后一个（当前）地点必须和对话当前场景一致，对话在外面就不要写家里，居家对话才用室内。\n' +
+        '2. 前面的时间点是今天从早到晚的合理行程，地点转换自然连贯。\n' +
+        '3. 事件要具体、生活化，贴合 ta 的性格和你们的关系，避免“吃饭”“工作”“休息”这类空泛套话。\n' +
+        '4. 时间按从早到晚排列。\n\n' +
+        '返回JSON：{"trajectory": [{"time": "08:00", "location": "", "event": ""}]}，5-7个时间点。';
     var result = await callAI(sys, prompt, 2500);
     var json = parseJSON(result);
     var trajectory = [];
@@ -2113,6 +2118,9 @@ function checkPasswordInput() {
         updatePasswordDots();
         applyWallpaper();
         renderHome();
+        try {
+            localStorage.setItem('phone_probe_v1', JSON.stringify({ roleId: currentRoleId, t: Date.now() }));
+        } catch (e) {}
     } else {
         var dots = document.getElementById('passwordDots');
         dots.classList.add('password-error');
@@ -2888,13 +2896,26 @@ async function openTrack() {
     var body = document.getElementById('trackBody');
     body.innerHTML = '<div class="loading"><div class="spinner"></div><span class="loading-text">正在追踪今日行程...</span></div>';
     var lastGen = phoneData.lastGenerated.trajectory;
-    var needsGen = !lastGen || (Date.now() - new Date(lastGen).getTime() > 24 * 60 * 60 * 1000);
+    var needsGen = !lastGen || (Date.now() - new Date(lastGen).getTime() > 8 * 60 * 60 * 1000);
     if (needsGen) { try { await generateTrajectory(currentRole, phoneData); } catch(e) {} }
     renderTrack();
 }
+function elapsedTrack(list) {
+    function toMin(s) { var p = String(s || '0:0').split(':'); return (+p[0]) * 60 + (+(p[1] || 0)); }
+    var now = new Date(); var nowMin = now.getHours() * 60 + now.getMinutes();
+    if (!list.length) return list;
+    var base = toMin(list[0].time);
+    var nowRel = nowMin < base - 120 ? nowMin + 1440 : nowMin;
+    var vis = list.filter(function (m) {
+        var tm = toMin(m.time);
+        var rel = tm < base - 120 ? tm + 1440 : tm;
+        return rel <= nowRel;
+    });
+    return vis.length ? vis : list.slice(0, 1);
+}
 function renderTrack() {
     var body = document.getElementById('trackBody');
-    var track = phoneData.trajectory || [];
+    var track = elapsedTrack(phoneData.trajectory || []);
     if (track.length === 0) {
         body.innerHTML = '<div class="empty-state"><i class="fas fa-map-marked-alt"></i><p>还没有轨迹<br>ta 的一天还没有生成</p></div>';
         return;
@@ -2905,21 +2926,25 @@ function renderTrack() {
     var nodes = [];
     var n = track.length;
     for (var k = 0; k < n; k++) {
-        var angle = (k / n) * Math.PI * 2 - Math.PI / 2;
-        var radius = 80 + (k % 3) * 30;
-        var x = 200 + Math.cos(angle) * radius + (Math.random() - 0.5) * 30;
-        var y = 160 + Math.sin(angle) * radius + (Math.random() - 0.5) * 30;
-        nodes.push({ x: Math.max(30, Math.min(370, x)), y: Math.max(30, Math.min(290, y)), data: track[k] });
+        var px = n > 1 ? 55 + (k / (n - 1)) * 290 : 200;
+        var py = 160 + Math.sin(k * 1.25) * 52;
+        nodes.push({ x: Math.max(35, Math.min(365, px)), y: Math.max(45, Math.min(275, py)), data: track[k], last: k === n - 1 });
     }
     for (var m = 0; m < nodes.length - 1; m++) {
         var p1 = nodes[m], p2 = nodes[m + 1];
-        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2 - 15;
-        svgHtml += '<path d="M ' + p1.x + ' ' + p1.y + ' Q ' + mx + ' ' + my + ' ' + p2.x + ' ' + p2.y + '" stroke="rgba(162,155,254,0.5)" stroke-width="2" fill="none" stroke-dasharray="4,3"/>';
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        svgHtml += '<path d="M ' + p1.x + ' ' + p1.y + ' Q ' + mx + ' ' + (my - 12) + ' ' + p2.x + ' ' + p2.y + '" stroke="rgba(162,155,254,0.5)" stroke-width="2" fill="none" stroke-dasharray="4,3"/>';
     }
-    nodes.forEach(function(node) {
-        svgHtml += '<circle cx="' + node.x + '" cy="' + node.y + '" r="14" fill="rgba(162,155,254,0.2)"/>';
-        svgHtml += '<circle cx="' + node.x + '" cy="' + node.y + '" r="6" fill="#a29bfe"/>';
-        svgHtml += '<text x="' + node.x + '" y="' + (node.y - 20) + '" text-anchor="middle" fill="#fff" font-size="10" font-family="PingFang SC,sans-serif">' + escapeHtml((node.data.location || '').substring(0, 6)) + '</text>';
+    nodes.forEach(function(node, idx) {
+        var loc = node.data.location || '';
+        var shortLoc = loc.indexOf('·') >= 0 ? loc.split('·').pop() : loc;
+        shortLoc = shortLoc.substring(0, 7);
+        var r = node.last ? 11 : 5;
+        var labelY = node.y + (idx % 2 === 0 ? -24 : 26);
+        svgHtml += '<circle cx="' + node.x + '" cy="' + node.y + '" r="' + (r + 10) + '" fill="rgba(162,155,254,' + (node.last ? '0.28' : '0.12') + ')"/>';
+        svgHtml += '<circle cx="' + node.x + '" cy="' + node.y + '" r="' + r + '" fill="' + (node.last ? '#c4b5fd' : '#7a72d6') + '"' + (node.last ? ' stroke="#ffffff" stroke-width="1.5"' : '') + '/>';
+        if (node.last) svgHtml += '<circle cx="' + node.x + '" cy="' + node.y + '" r="3" fill="#ffffff"/>';
+        svgHtml += '<text x="' + node.x + '" y="' + labelY + '" text-anchor="middle" fill="#fff" font-size="10" font-family="PingFang SC,sans-serif">' + escapeHtml(shortLoc) + '</text>';
     });
     svgHtml += '</svg>';
     var timelineHtml = '<div class="track-timeline">';

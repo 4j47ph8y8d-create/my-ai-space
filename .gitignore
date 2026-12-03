@@ -32,3 +32,4 @@ diag*.js
 *.broken-*
 deploy_*.py
 tmp-img/
+backup_*.json

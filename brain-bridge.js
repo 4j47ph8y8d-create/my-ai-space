@@ -145,4 +145,48 @@ async function syncMemories(characterId, memList) {
   return { added: added.length, skipped: skipped.length };
 }
 
-module.exports = { ensureCharacter, getContext, brainGet, brainPost, rememberMemory, syncMemories, applyAppraisal };
+// 删除角色在大脑中的全部记录（HTTP 未暴露 forget；直连 sqlite，外键级联清记忆/对话/索引）。失败由调用方降级。
+async function forgetCharacter(characterId) {
+  const sqlite3 = require('sqlite3');
+  const dbPath = process.env.BRAIN_DB || '/root/my-ai-space/anima-brain/output/quickstart/brain.sqlite3';
+  await new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(dbPath);
+    db.run('PRAGMA foreign_keys=ON', (e) => {
+      if (e) { db.close(); return reject(e); }
+      db.run('DELETE FROM characters WHERE id=?', [characterId], (e2) => {
+        db.close();
+        if (e2) reject(e2); else resolve();
+      });
+    });
+  });
+}
+
+// 归一化记忆文本：去首尾空白与开头的条目前缀 emoji，便于前后缀两种灌入方式匹配同一条。
+function _normMemText(s) {
+  return String(s || '').trim().replace(/^[\s📝💝🎁⭐️⭐]+/, '').trim();
+}
+
+// 删除单条记忆：先取大脑该角色记忆列表，按归一化文本匹配，逐条走 HTTP delete_memory；单条失败不阻断其余。
+async function forgetMemory(characterId, text) {
+  const target = _normMemText(text);
+  if (!target) return { removed: 0 };
+  const conv = await brainGet('conversation', { character_id: characterId });
+  const mems = Array.isArray(conv && conv.memories) ? conv.memories : [];
+  let removed = 0;
+  for (const m of mems) {
+    if (!m || !m.id) continue;
+    if (_normMemText(m.text) === target) {
+      try {
+        await brainPost('delete_memory', {
+          character_id: characterId,
+          memory_id: m.id,
+          expected_revision: m.revision || 0
+        });
+        removed++;
+      } catch (e) { /* 单条失败跳过，不阻断其余 */ }
+    }
+  }
+  return { removed };
+}
+
+module.exports = { ensureCharacter, getContext, brainGet, brainPost, rememberMemory, syncMemories, applyAppraisal, forgetCharacter, forgetMemory };

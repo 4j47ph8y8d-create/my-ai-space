@@ -10,7 +10,7 @@ self.addEventListener('install', (e) => {
     })
   );
 });
-const CACHE_NAME = 'lunar-reverie-v8';
+const CACHE_NAME = 'lunar-reverie-v9';
 const STATIC_ASSETS = [
     '/',
     '/manifest.json',
@@ -67,20 +67,19 @@ self.addEventListener('fetch', function(event) {
         return;  // 不调用 respondWith，浏览器直接请求
     }
 
-    // 静态资源：网络优先，失败时用缓存
+    // 静态资源：stale-while-revalidate —— 先返回本地缓存（秒开），同时后台拉新更新缓存；无缓存再走网络
     event.respondWith(
-        fetch(event.request).then(function(response) {
-            if (response && response.status === 200) {
-                var responseClone = response.clone();
-                caches.open(CACHE_NAME).then(function(cache) {
-                    cache.put(event.request, responseClone);
-                });
-            }
-            return response;
-        }).catch(function() {
-            return caches.match(event.request).then(function(cached) {
-                return cached || new Response('离线', { status: 503 });
-            });
+        caches.match(event.request).then(function(cached) {
+            var networkFetch = fetch(event.request).then(function(response) {
+                if (response && response.status === 200) {
+                    var responseClone = response.clone();
+                    caches.open(CACHE_NAME).then(function(cache) {
+                        cache.put(event.request, responseClone);
+                    });
+                }
+                return response;
+            }).catch(function() { return cached; });
+            return cached || networkFetch;
         })
     );
 });

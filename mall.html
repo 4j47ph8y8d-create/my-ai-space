@@ -142,6 +142,59 @@
         .mall-header .mall-invite-btn:active { background: rgba(0,0,0,0.04); }
         .mall-header .mall-invite-btn.inviting { background: rgba(0,0,0,0.04); color: var(--text-primary); }
 
+
+        /* ===== 商品管理工作台 ===== */
+        .admin-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.25); z-index: 50; display: none; flex-direction: column; border-radius: 28px; overflow: hidden; }
+        .admin-overlay.active { display: flex; }
+        .admin-panel { background: var(--bg); height: 100%; display: flex; flex-direction: column; padding: 14px 14px 20px; }
+        .admin-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .admin-head h3 { font-size: 14px; font-weight: 300; letter-spacing: 2px; color: var(--text-primary); }
+        .admin-close { background: none; border: none; font-size: 20px; color: var(--text-light); cursor: pointer; }
+        .admin-tabs { display: flex; gap: 8px; padding: 10px 0; flex-shrink: 0; }
+        .admin-tab { padding: 5px 14px; border-radius: 14px; font-size: 12px; background: var(--bg-input); color: var(--text-secondary); border: none; cursor: pointer; }
+        .admin-tab.active { background: var(--accent-soft); color: var(--text-primary); }
+        .admin-body { flex: 1; overflow-y: auto; }
+        .admin-foot { flex-shrink: 0; padding-top: 10px; }
+        .admin-add-btn { width: 100%; padding: 11px; border-radius: 12px; border: none; background: var(--accent-soft); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+        .admin-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .ai-thumb { width: 48px; height: 48px; border-radius: 10px; background: var(--bg-input); display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; flex-shrink: 0; }
+        .ai-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .ai-info { flex: 1; min-width: 0; }
+        .ai-name { font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ai-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .ai-meta .off-tag { color: #e74c3c; }
+        .ai-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+        .ai-actions button { font-size: 11px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+        .ai-actions button.danger { color: #e74c3c; }
+        .cat-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .cat-row .cat-name { flex: 1; font-size: 13px; color: var(--text-primary); }
+        .cat-row .cat-actions { display: flex; gap: 5px; }
+        .cat-row .cat-actions button { font-size: 11px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+        .cat-row .cat-actions button.danger { color: #e74c3c; }
+        .cat-add-row { display: flex; gap: 8px; padding: 10px 0; }
+        .cat-add-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-input); color: var(--text-primary); outline: none; font-size: 13px; }
+        .cat-add-row button { padding: 8px 14px; border-radius: 10px; border: none; background: var(--accent-soft); color: var(--text-primary); font-size: 12px; cursor: pointer; }
+        /* 商品表单弹层 */
+        .form-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 60; display: none; align-items: flex-end; justify-content: center; border-radius: 28px; overflow: hidden; }
+        .form-overlay.active { display: flex; }
+        .form-panel { background: var(--bg-card); width: 100%; max-height: 88%; border-radius: 20px 20px 0 0; padding: 16px; overflow-y: auto; }
+        .form-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .form-head h3 { font-size: 14px; font-weight: 300; color: var(--text-primary); letter-spacing: 1px; }
+        .field-group { margin-bottom: 10px; }
+        .field-group label { font-size: 11px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+        .field-group input, .field-group select, .field-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; background: var(--bg-input); color: var(--text-primary); outline: none; font-family: inherit; }
+        .field-group textarea { resize: vertical; }
+        .form-img-preview { width: 72px; height: 72px; border-radius: 10px; background: var(--bg-input); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 6px; font-size: 22px; }
+        .form-img-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .form-img-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; }
+        .switch-row label { margin-bottom: 0; }
+        .switch-row input { width: auto; }
+        .form-actions { display: flex; gap: 10px; margin-top: 14px; }
+        .form-actions button { flex: 1; padding: 11px; border-radius: 12px; font-size: 13px; border: 1px solid var(--border); cursor: pointer; }
+        .form-cancel { background: var(--bg-input); color: var(--text-secondary); }
+        .btn-primary { background: var(--accent-soft); color: var(--text-primary); border: none; }
+
         .mall-search-wrap { padding: 6px 0 12px; flex-shrink: 0; }
         .mall-search-wrap input { 
             width: 100%; 
@@ -186,6 +239,36 @@
         .mall-categories .cat-btn.active { color: var(--text-primary); border-bottom-color: var(--accent-soft); }
         .mall-categories .cat-btn:active { opacity: 0.5; }
 
+        .mall-tags {
+            display: flex;
+            gap: 8px;
+            padding: 0 0 12px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .mall-tags::-webkit-scrollbar { display: none; }
+        .mall-tags .tag-chip {
+            background: rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            font-size: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            font-weight: 300;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .mall-tags .tag-chip.active {
+            color: #fff;
+            background: var(--accent-soft);
+        }
+        .mall-tags .tag-chip:active { opacity: 0.6; }
+
         .mall-body { flex: 1; overflow-y: auto; padding: 0 0 12px; position: relative; }
         .mall-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .mall-product-card { 
@@ -217,10 +300,10 @@
             width: 100%; 
             height: 100%; 
             object-fit: cover; 
-            filter: saturate(0.6) contrast(0.9) brightness(1.02); 
+            filter: none; 
             transition: 0.4s; 
         }
-        .mall-product-card:hover .product-img img { filter: saturate(0.7) contrast(0.95); }
+        .mall-product-card:hover .product-img img { filter: none; }
         .mall-product-card .product-info { padding: 8px 12px 4px; }
         .mall-product-card .product-name { 
             font-size: 12px; 
@@ -257,6 +340,19 @@
         .mall-product-card .product-tag.new { background: rgba(0,0,0,0.08); }
         .mall-product-card .product-tag.couple { background: rgba(0,0,0,0.10); }
         .mall-product-card .product-tag.default-tag { background: rgba(0,0,0,0.06); }
+        .mall-product-card .product-new-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 8px;
+            color: #fff;
+            background: #e8736a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+        }
 
         .mall-empty { text-align: center; padding: 60px 20px; color: var(--text-light); grid-column: 1 / -1; }
         .mall-empty i { font-size: 32px; opacity: 0.3; display: block; margin-bottom: 10px; }
@@ -311,6 +407,10 @@
             border-radius: 28px; overflow: hidden; padding: 12px 14px 0; 
         }
         .mall-detail-overlay.active { display: flex; }
+        .mall-detail-overlay.co-exist {
+            top: 0; left: 0; right: 0; height: 56%; z-index: 15;
+            border-radius: 0 0 20px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
         .mall-detail-header { 
             display: flex; align-items: center; gap: 12px; padding: 4px 0 12px; 
             flex-shrink: 0; border-bottom: 1px solid var(--border); 
@@ -330,7 +430,7 @@
             font-size: 48px; color: var(--text-light); margin-bottom: 14px; 
         }
         .mall-detail-body .detail-img img { 
-            width: 100%; height: 100%; object-fit: cover; filter: saturate(0.6) contrast(0.9); 
+            width: 100%; height: 100%; object-fit: cover; 
         }
         .mall-detail-body .detail-name { 
             font-size: 16px; font-weight: 300; color: var(--text-primary); letter-spacing: 1px; 
@@ -375,6 +475,7 @@
         .mall-detail-footer .btn-gift { background: var(--bg-input); color: var(--text-primary); }
         .mall-detail-footer .btn-gift:disabled { opacity: 0.3; cursor: not-allowed; }
         .mall-detail-footer .btn-buy { background: var(--bg-card); color: var(--text-primary); }
+        .mall-detail-footer .btn-cart { background: var(--accent-soft); color: var(--text-primary); }
 
         .cart-overlay { 
             position: absolute; inset: 0; background: rgba(0,0,0,0.15); 
@@ -410,7 +511,7 @@
             display: flex; align-items: center; justify-content: center; font-size: 18px; 
             flex-shrink: 0; overflow: hidden; 
         }
-        .cart-item .ci-img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.5); }
+        .cart-item .ci-img img { width: 100%; height: 100%; object-fit: cover; }
         .cart-item .ci-info { flex: 1; }
         .cart-item .ci-info .ci-name { font-size: 12px; color: var(--text-primary); font-weight: 300; }
         .cart-item .ci-info .ci-price { font-size: 11px; color: var(--text-secondary); font-weight: 300; }
@@ -527,9 +628,9 @@
             left: 0;
             right: 0;
             z-index: 20;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.38);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-top: 1px solid rgba(0,0,0,0.04);
             border-radius: 20px 20px 0 0;
             max-height: 50%;
@@ -562,6 +663,22 @@
         .shopping-chat-header .chat-title .role-name {
             color: #4a3a2a;
             font-weight: 500;
+        }
+
+        .shopping-chat-header .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .shopping-chat-header .chat-end-btn {
+            background: rgba(180,150,120,0.08);
+            border: 1px solid rgba(180,150,120,0.25);
+            font-size: 12px;
+            color: #8a7355;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 12px;
         }
 
         .shopping-chat-header .chat-close-btn {
@@ -601,7 +718,7 @@
         }
 
         .shopping-chat-messages .sc-msg .sc-bubble {
-            background: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.95);
             backdrop-filter: blur(8px);
             padding: 6px 12px;
             border-radius: 12px 12px 12px 4px;
@@ -617,7 +734,7 @@
         }
 
         .shopping-chat-messages .sc-msg.self .sc-bubble {
-            background: rgba(240, 245, 235, 0.6);
+            background: rgba(240, 245, 235, 0.95);
             backdrop-filter: blur(8px);
             border-radius: 12px 12px 4px 12px;
         }
@@ -648,7 +765,7 @@
             padding: 2px 12px;
             border: 1px solid rgba(0,0,0,0.06);
             border-radius: 14px;
-            background: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.9);
             backdrop-filter: blur(8px);
             font-size: 10px;
             cursor: pointer;
@@ -685,7 +802,7 @@
             flex: 1;
             border: none;
             outline: none;
-            background: rgba(0,0,0,0.02);
+            background: rgba(255,255,255,0.75);
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
@@ -894,6 +1011,7 @@
                     <span class="cart-count empty" id="mallCartCount">0</span>
                 </button>
                 <button class="mall-invite-btn" id="mallInviteBtn">与TA同游</button>
+                <button class="mall-invite-btn" id="mallAdminBtn" style="display:none;">📦 管理</button>
             </div>
         </div>
 
@@ -903,11 +1021,9 @@
 
         <div class="mall-categories" id="mallCategories">
             <button class="cat-btn active" data-cat="all">全部</button>
-            <button class="cat-btn" data-cat="生活">生活</button>
-            <button class="cat-btn" data-cat="家居">家居</button>
-            <button class="cat-btn" data-cat="情侣">情侣</button>
-            <button class="cat-btn" data-cat="外卖">外卖</button>
         </div>
+
+        <div class="mall-tags" id="mallTags"></div>
 
         <div class="mall-body" id="mallBody">
             <div class="mall-product-grid" id="mallProductGrid"></div>
@@ -935,6 +1051,7 @@
         <div class="mall-detail-footer">
             <button class="btn-gift" id="mallDetailGiftBtn">💝 送给TA</button>
             <button class="btn-buy" id="mallDetailBuyBtn">购买</button>
+            <button class="btn-cart" id="mallDetailCartBtn">加入购物袋</button>
         </div>
     </div>
 
@@ -951,6 +1068,48 @@
     </div>
 
 
+    <!-- ===== 商品管理工作台（仅管理员可见） ===== -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <div class="admin-head">
+                <h3>📦 商品管理</h3>
+                <button class="admin-close" id="adminCloseBtn">✕</button>
+            </div>
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-atab="products">商品</button>
+                <button class="admin-tab" data-atab="cats">分类</button>
+            </div>
+            <div class="admin-body" id="adminBody"></div>
+            <div class="admin-foot" id="adminFoot">
+                <button class="admin-add-btn" id="adminAddProductBtn">＋ 新增商品</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品新增/编辑表单弹层 -->
+    <div class="form-overlay" id="productFormOverlay">
+        <div class="form-panel">
+            <div class="form-head"><h3 id="productFormTitle">新增商品</h3><button class="admin-close" id="productFormCloseBtn">✕</button></div>
+            <div class="field-group">
+                <label>商品图片</label>
+                <div class="form-img-preview" id="formImgPreview">☕</div>
+                <input type="file" id="formImgInput" accept="image/*" hidden />
+                <button class="form-img-btn" id="formImgPickBtn">选择图片</button>
+            </div>
+            <div class="field-group"><label>名称</label><input type="text" id="formName" placeholder="商品名称" /></div>
+            <div class="field-group"><label>价格（元）</label><input type="number" id="formPrice" placeholder="0" min="0" step="0.01" /></div>
+            <div class="field-group"><label>分类</label><select id="formCategory"></select></div>
+            <div class="field-group"><label>标签（如 美妆 / 零食）</label><input type="text" id="formTag" placeholder="标签" /></div>
+            <div class="field-group"><label>详情描述</label><textarea id="formDesc" rows="3" placeholder="商品描述"></textarea></div>
+            <div class="field-group switch-row"><label>上架售卖</label><input type="checkbox" id="formOnSale" checked /></div>
+            <div class="field-group switch-row"><label>标为上新（上新展示）</label><input type="checkbox" id="formIsNew" checked /></div>
+            <div class="form-actions">
+                <button class="form-cancel" id="productFormCancelBtn">取消</button>
+                <button class="btn-primary" id="productFormSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
     <div class="mall-role-select-overlay" id="mallRoleSelectOverlay">
         <div class="mall-role-select-panel">
             <h3>选择 TA</h3>
@@ -964,7 +1123,10 @@
     <div class="shopping-chat-overlay" id="shoppingChatOverlay">
         <div class="shopping-chat-header">
             <span class="chat-title">💬 和 <span class="role-name" id="scRoleName">TA</span> 一起逛</span>
-            <button class="chat-close-btn" id="scCloseBtn">✕</button>
+            <div class="chat-header-actions">
+                <button class="chat-end-btn" id="scEndBtn">结束逛街</button>
+                <button class="chat-close-btn" id="scCloseBtn">✕</button>
+            </div>
         </div>
         <div class="shopping-chat-messages" id="scMessages"></div>
         <div class="shopping-chat-input">
@@ -972,6 +1134,7 @@
             <button class="sc-send-btn" id="scSendBtn"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
+
 </div>
 
 <script>
@@ -991,6 +1154,13 @@ var MALL_CONFIG = {
 
 // ===== 全局变量 =====
 var mallProducts = [];
+var mallIsAdmin = false;
+var mallCategories = [];
+var adminActiveTab = 'products';
+var editingProduct = null;
+var formImageUrl = '';
+var formImageBusy = false;
+var adminProducts = [];
 var mallCart = [];
 var mallOrders = [];
 var mallBalance = 0; // 镜像变量，真实值来自主应用钱包
@@ -1010,6 +1180,7 @@ var currentDetailProduct = null;
 var lastTriggeredProductId = null;
 var pendingAiGiftOrder = null;
 var currentCategory = 'all';
+var currentTag = 'all';
 var searchQuery = '';
 
 // ===== 陪逛聊天变量 =====
@@ -1073,66 +1244,114 @@ function getApiKeyFromMain() {
 }
 
 // ⭐ 从主应用读取完整 API 配置（支持直连/中转/联网）
+var MALL_API_BASE = 'https://lunar-reverie.top/api';
+var mallCloudConfig = null;
+
+// 本地取不到 Key 时，从后端拉当前账号配置兜底（按 token 鉴权）
+function fetchCloudConfig() {
+    var token = localStorage.getItem('dream_token');
+    if (!token) return Promise.resolve(null);
+    return fetch(MALL_API_BASE + '/data/load', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    }).then(function(r) { return r.json(); })
+      .then(function(res) {
+          if (res && res.success && res.data && res.data.config) {
+              mallCloudConfig = res.data.config;
+              return mallCloudConfig;
+          }
+          return null;
+      }).catch(function(e) { console.error('商城云端配置拉取失败:', e); return null; });
+}
+
+function buildAIConfigFromCfg(cfg) {
+    cfg = cfg || {};
+    var mode = cfg.accessMode || 'direct';
+    var apiKey, endpoint, model;
+    if (mode === 'direct') {
+        apiKey = cfg.apiKey;
+        endpoint = 'https://api.deepseek.com/v1';
+        model = cfg.model || 'deepseek-v4-pro';
+    } else if (mode === 'relay') {
+        apiKey = cfg.relayApiKey || cfg.apiKey;
+        endpoint = cfg.relayEndpoint;
+        model = cfg.relayModel || 'gpt-3.5-turbo';
+    } else if (mode === 'websearch') {
+        apiKey = cfg.websearchApiKey;
+        endpoint = cfg.websearchEndpoint || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+        model = cfg.websearchModel || 'qwen-plus';
+    }
+    if (!apiKey || !endpoint) return null;
+    return { apiKey: apiKey, endpoint: endpoint, model: model, reasoningEffort: cfg.reasoningEffort || 'high' };
+}
+
 function getAIConfigFromMain() {
     try {
         var raw = localStorage.getItem('ds_multirole_v2');
-        if (raw) {
-            var data = JSON.parse(raw);
-            var cfg = data.config || {};
-            var mode = cfg.accessMode || 'direct';
-
-            var apiKey, endpoint, model;
-            if (mode === 'direct') {
-                apiKey = cfg.apiKey;
-                endpoint = 'https://api.deepseek.com/v1';
-                model = cfg.model || 'deepseek-v4-pro';
-            } else if (mode === 'relay') {
-                apiKey = cfg.relayApiKey || cfg.apiKey;
-                endpoint = cfg.relayEndpoint;
-                model = cfg.relayModel || 'gpt-3.5-turbo';
-            } else if (mode === 'websearch') {
-                apiKey = cfg.websearchApiKey;
-                endpoint = cfg.websearchEndpoint || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
-                model = cfg.websearchModel || 'qwen-plus';
-            }
-
-            return { apiKey: apiKey, endpoint: endpoint, model: model };
-        }
+        var localCfg = raw ? (JSON.parse(raw).config || {}) : {};
+        var localRes = buildAIConfigFromCfg(localCfg);
+        if (localRes) return localRes;
+        if (mallCloudConfig) return buildAIConfigFromCfg(mallCloudConfig);
     } catch (_) {}
     return null;
 }
 
 // ⭐ 统一的 AI 调用
-function callMainAI(systemPrompt, userMessage, maxTokens) {
-    var cfg = getAIConfigFromMain();
-    if (!cfg || !cfg.apiKey || !cfg.endpoint) {
-        return Promise.reject(new Error('未配置 API'));
-    }
-
+function doMallChatRequest(cfg, systemPrompt, userMessage, maxTokens, history) {
     var url = cfg.endpoint.replace(/\/+$/, '') + '/chat/completions';
+    var controller = new AbortController();
+    var timeoutId = setTimeout(function() { controller.abort(); }, 20000);
+
+    var messages = [{ role: 'system', content: systemPrompt }];
+    if (Array.isArray(history) && history.length) messages = messages.concat(history);
+    messages.push({ role: 'user', content: userMessage });
 
     return fetch(url, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + cfg.apiKey
         },
-        body: JSON.stringify({
-            model: cfg.model,
-            messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: userMessage }
-            ],
-            temperature: 0.85,
-            max_tokens: maxTokens || 150
-        })
+        body: JSON.stringify((function() {
+            var reqBody = {
+                model: cfg.model,
+                messages: messages,
+                temperature: 0.85,
+                max_tokens: maxTokens || 1000
+            };
+            if (cfg.reasoningEffort === 'off') { reqBody.thinking = { type: 'disabled' }; }
+            else { reqBody.reasoning_effort = cfg.reasoningEffort || 'high'; }
+            return reqBody;
+        })())
     }).then(function(resp) {
-        if (!resp.ok) throw new Error('API 错误 ' + resp.status);
-        return resp.json();
-    }).then(function(data) {
-        var reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!reply) throw new Error('未获取到回复');
-        return reply.trim();
+        clearTimeout(timeoutId);
+        return resp.text().then(function(text) {
+            var body = text || '';
+            var parsed = null;
+            try { parsed = JSON.parse(body); } catch (_) {}
+            if (!resp.ok) throw new Error('API 错误 ' + resp.status + '：' + body.slice(0, 120));
+            var reply = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message && parsed.choices[0].message.content;
+            if (!reply) throw new Error('未获取到回复，返回：' + body.slice(0, 120));
+            return reply.trim();
+        });
+    }).catch(function(e) {
+        clearTimeout(timeoutId);
+        throw e;
+    });
+}
+
+function callMainAI(systemPrompt, userMessage, maxTokens, history) {
+    var cfg = getAIConfigFromMain();
+    if (cfg && cfg.apiKey && cfg.endpoint) {
+        return doMallChatRequest(cfg, systemPrompt, userMessage, maxTokens, history);
+    }
+    // 本地/已缓存云端都没有 Key，再实时拉一次云端配置兜底
+    return fetchCloudConfig().then(function(cc) {
+        var cfg2 = cc ? buildAIConfigFromCfg(cc) : null;
+        if (!cfg2 || !cfg2.apiKey || !cfg2.endpoint) {
+            return Promise.reject(new Error('未配置 API'));
+        }
+        return doMallChatRequest(cfg2, systemPrompt, userMessage, maxTokens, history);
     });
 }
 
@@ -1177,7 +1396,7 @@ function getRoleById(roleId) {
 // ⭐ 商城专用的 IndexedDB 读写（防止被主应用覆盖）
 function openMallIDB() {
     return new Promise(function(resolve, reject) {
-        var request = indexedDB.open('LunarReverieDB', 1);
+        var request = indexedDB.open('LunarReverieDB');
         request.onupgradeneeded = function(e) {
             var db = e.target.result;
             if (!db.objectStoreNames.contains('data')) {
@@ -1373,29 +1592,35 @@ function loadMallProducts() {
     var grid = document.getElementById('mallProductGrid');
     if (!grid) return;
 
-    fetch('./products.json').then(function(resp) {
-    if (!resp.ok) throw new Error('加载失败');
-    return resp.json();
-}).then(function(data) {
-    mallProducts = data.products || [];
-    // ⭐ 写入主数据，让主应用能看到商品列表
-    saveProductsToMain();
-    renderMallProducts();
-    updateMallUI();
-}).catch(function(e) {
-    console.error('加载商品失败:', e);
-    mallProducts = [
-        { id: 'default_1', name: '纯白衬衫', price: 129, image: '', description: '新疆纯棉制造，柔软舒适', tag: '生活' },
-        { id: 'default_2', name: '真丝睡裙', price: 169, image: '', description: '真蚕丝，柔软舒适', tag: '家居' },
-        { id: 'default_3', name: '情侣拖鞋', price: 49, image: '', description: 'EVA材质，防滑耐磨', tag: '情侣' },
-        { id: 'default_4', name: '手工陶瓷杯', price: 89, image: '', description: '手作质感，独一无二', tag: '生活' },
-        { id: 'default_5', name: '木质香薰', price: 65, image: '', description: '雪松与白麝香', tag: '家居' },
-    ];
-    saveProductsToMain();
-    renderMallProducts();
-    updateMallUI();
-    showToast('📦 已加载备用商品');
-});
+    var token = localStorage.getItem('dream_token');
+    var headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+    fetch(MALL_API_BASE + '/products', { headers: headers }).then(function(resp) {
+        if (!resp.ok) throw new Error('加载失败 ' + resp.status);
+        return resp.json();
+    }).then(function(data) {
+        mallProducts = data.products || [];
+        mallIsAdmin = !!(data.isAdmin || localStorage.getItem('dream_user_role') === 'admin' || localStorage.getItem('dream_user_email') === '2277205709@qq.com');
+        refreshAdminBtn();
+        // ⭐ 写入主数据，让主应用能看到商品列表
+        saveProductsToMain();
+        renderMallProducts();
+        updateMallUI();
+    }).catch(function(e) {
+        console.error('加载商品失败:', e);
+        mallIsAdmin = false;
+        refreshAdminBtn();
+        mallProducts = [
+            { id: 'default_1', name: '纯白衬衫', price: 129, image: '', description: '新疆纯棉制造，柔软舒适', tag: '生活', category: '生活' },
+            { id: 'default_2', name: '真丝睡裙', price: 169, image: '', description: '真蚕丝，柔软舒适', tag: '家居', category: '家居' },
+            { id: 'default_3', name: '情侣拖鞋', price: 49, image: '', description: 'EVA材质，防滑耐磨', tag: '情侣', category: '情侣' },
+            { id: 'default_4', name: '手工陶瓷杯', price: 89, image: '', description: '手作质感，独一无二', tag: '生活', category: '生活' },
+            { id: 'default_5', name: '木质香薰', price: 65, image: '', description: '雪松与白麝香', tag: '家居', category: '家居' },
+        ];
+        saveProductsToMain();
+        renderMallProducts();
+        updateMallUI();
+        showToast('📦 已加载备用商品');
+    });
 }
 
 // ⭐ 把商品列表写入主数据
@@ -1417,10 +1642,14 @@ function renderMallProducts() {
     if (!grid) return;
 
     var filtered = mallProducts.filter(function(p) {
-        var matchCategory = currentCategory === 'all' || (p.tag && p.tag === currentCategory);
+        var matchCategory;
+        if (currentCategory === '__new__') matchCategory = !!p.isNew;
+        else matchCategory = currentCategory === 'all' || (p.category ? p.category === currentCategory : (p.tag && p.tag === currentCategory));
+        var matchTag = currentTag === 'all' || (p.tag && p.tag === currentTag);
         var matchSearch = !searchQuery || p.name.includes(searchQuery) || (p.description && p.description.includes(searchQuery));
-        return matchCategory && matchSearch;
+        return matchCategory && matchTag && matchSearch;
     });
+    renderTagChips();
 
     if (filtered.length === 0) {
         grid.innerHTML = '<div class="mall-empty"><i class="fas fa-box-open"></i><p>没有找到商品</p></div>';
@@ -1430,8 +1659,9 @@ function renderMallProducts() {
     var html = '';
     filtered.forEach(function(p) {
         var tagHtml = p.tag ? '<span class="product-tag ' + getTagClass(p.tag) + '">' + p.tag + '</span>' : '';
+        var newBadge = p.isNew ? '<span class="product-new-badge">🆕 上新</span>' : '';
         var imgHtml = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy" />' : '☕';
-        html += '<div class="mall-product-card" data-id="' + p.id + '">' + tagHtml + 
+        html += '<div class="mall-product-card" data-id="' + p.id + '">' + tagHtml + newBadge + 
             '<div class="product-img">' + imgHtml + '</div>' +
             '<div class="product-info"><div class="product-name">' + p.name + '</div><div class="product-price">¥' + p.price + '</div></div>' +
             '</div>';
@@ -1470,14 +1700,16 @@ function openMallDetail(product) {
         '<div class="detail-desc">' + (product.description || '暂无描述') + '</div>' +
         '<div class="detail-qty"><label>数量</label><button class="qty-btn" id="detailQtyMinus">−</button><span class="qty-num" id="detailQtyNum">1</span><button class="qty-btn" id="detailQtyPlus">+</button></div>' +
         '<div class="detail-note"><input type="text" id="detailNoteInput" placeholder="留言..." /></div>';
-    document.getElementById('mallDetailOverlay').classList.add('active');
+    var detailOverlay = document.getElementById('mallDetailOverlay');
+    detailOverlay.classList.toggle('co-exist', !!scCurrentRole);
+    detailOverlay.classList.add('active');
 
     var qty = 1;
     var qtyNum = document.getElementById('detailQtyNum');
     document.getElementById('detailQtyMinus').onclick = function() { if (qty > 1) { qty--; qtyNum.textContent = qty; } };
     document.getElementById('detailQtyPlus').onclick = function() { qty++; qtyNum.textContent = qty; };
 
-    var currentRole = getCurrentRoleFromMain();
+    var currentRole = scCurrentRole || getCurrentRoleFromMain();
     var roleName = currentRole ? currentRole.name : 'TA';
     document.getElementById('mallDetailGiftBtn').textContent = '💝 送给' + roleName;
     document.getElementById('mallDetailBuyBtn').textContent = '购买';
@@ -1491,6 +1723,10 @@ function openMallDetail(product) {
         var note = document.getElementById('detailNoteInput').value.trim();
         var qtyVal = parseInt(document.getElementById('detailQtyNum').textContent);
         purchaseProduct(product, qtyVal, note, 'buy');
+    };
+    document.getElementById('mallDetailCartBtn').onclick = function() {
+        var qtyVal = parseInt(document.getElementById('detailQtyNum').textContent);
+        addToCart(product, qtyVal);
     };
 }
 
@@ -1561,7 +1797,7 @@ function executePurchase(product, qty, note, mode, targetRole, totalPrice) {
 // ===== 读主应用钱包余额 =====
 function getWalletBalance() {
     try {
-        var raw = localStorage.getItem('ds_multiRole_v2');
+        var raw = localStorage.getItem('ds_multirole_v2');
         if (!raw) return 0;
         var data = JSON.parse(raw);
         if (data && data.config && data.config.wallet) {
@@ -1578,7 +1814,7 @@ function getWalletBalance() {
 // amount: 正数，代表要扣掉的金额
 function walletSpend(type, amount, note) {
     try {
-        var raw = localStorage.getItem('ds_multiRole_v2');
+        var raw = localStorage.getItem('ds_multirole_v2');
         var data = raw ? JSON.parse(raw) : {};
         if (!data.config) data.config = {};
         if (!data.config.wallet) data.config.wallet = { balance: 0, transactions: [] };
@@ -1592,10 +1828,31 @@ function walletSpend(type, amount, note) {
             note: note || '',
             ts: Date.now()
         });
-        localStorage.setItem('ds_multiRole_v2', JSON.stringify(data));
+        localStorage.setItem('ds_multirole_v2', JSON.stringify(data));
+        mallIdbSet('ds_multirole_v2', data).catch(function() {});
         return true;
     } catch (e) {
         console.error('walletSpend 失败:', e);
+        return false;
+    }
+}
+
+function walletRefund(amount, note) {
+    try {
+        var raw = localStorage.getItem('ds_multirole_v2');
+        var data = raw ? JSON.parse(raw) : {};
+        if (!data.config) data.config = {};
+        if (!data.config.wallet) data.config.wallet = { balance: 0, transactions: [] };
+        var w = data.config.wallet;
+        if (!Array.isArray(w.transactions)) w.transactions = [];
+        w.balance = (w.balance || 0) + amount;
+        w.lastModified = Date.now();
+        w.transactions.push({ type: 'refund', amount: amount, note: note || '', ts: Date.now() });
+        localStorage.setItem('ds_multirole_v2', JSON.stringify(data));
+        mallIdbSet('ds_multirole_v2', data).catch(function() {});
+        return true;
+    } catch (e) {
+        console.error('walletRefund 失败:', e);
         return false;
     }
 }
@@ -1778,62 +2035,35 @@ function addGiftToMemory(role, product, from, note) {
     addMemoryToMain(role.id, giftText);
 }
 
-// ===== 根据角色人设生成符合性格的回复 =====
-function getPersonalityFallback(role) {
-    var persona = (role.persona || '').toLowerCase();
-    var style = (role.style || '').toLowerCase();
-    var name = role.name || 'TA';
-    
-    if (persona.indexOf('高冷') !== -1 || persona.indexOf('冷淡') !== -1 || style.indexOf('冷淡') !== -1) {
-        return [
-            '嗯，收到了。',
-            '...还不错。',
-            '你有心了。',
-            '我收下了。'
-        ];
-    } else if (persona.indexOf('可爱') !== -1 || persona.indexOf('活泼') !== -1 || style.indexOf('可爱') !== -1) {
-        return [
-            '这个我超喜欢的！你真好 💕',
-            '你怎么知道我想要这个！太开心了！',
-            '哇！是我喜欢的！你好懂我！',
-            '好喜欢这个！谢谢你陪我挑 ✨'
-        ];
-    } else if (persona.indexOf('温柔') !== -1 || persona.indexOf('体贴') !== -1 || style.indexOf('温柔') !== -1) {
-        return [
-            '你总是这么细心，我很喜欢 💕',
-            '这个很适合我，你真的很懂我',
-            '谢谢你记得我喜欢什么',
-            '有你在真好，总是知道我想要什么'
-        ];
-    } else if (persona.indexOf('腹黑') !== -1 || persona.indexOf('调皮') !== -1 || persona.indexOf('傲娇') !== -1) {
-        return [
-            '哼哼，算你有眼光～',
-            '这还差不多，我收下了',
-            '不错不错，有进步 😏',
-            '你终于知道送我什么了'
-        ];
-    } else {
-        return [
-            '我很喜欢这个 💕 你总是知道我想要什么',
-            '这个好适合我，谢谢你',
-            '你眼光真好，我好喜欢',
-            '收到这个好开心，你真好 💕'
-        ];
-    }
-}
-
 // ===== 礼物回复（AI 生成，符合人设） =====
 
-function triggerGiftChatReply(role, product, note) {
-    var cfg = getAIConfigFromMain();
-    if (!cfg || !cfg.apiKey) {
-        var fallbackReplies = getPersonalityFallback(role);
-        var reply = fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
-        showToast('💬 ' + role.name + '：' + reply);
-        saveReplyToMainApp(role, reply);
-        return;
+// 送礼/回赠场景调用 AI，返回 Promise<回复文本>；失败 reject，不做模板兜底
+function callGiftAIReply(role, product, note, from) {
+    var memoryText = '';
+    if (Array.isArray(role.memory) && role.memory.length > 0) {
+        memoryText = '\n【你记得关于用户的事】\n' +
+            role.memory.slice(0, 10).map(function(m) { return '• ' + (m.text || m); }).join('\n') + '\n';
     }
+    var scene, ownerNote;
+    if (from === 'ai') {
+        scene = '这是你（角色）挑来送给用户的礼物，使用者是用户本人。';
+        ownerNote = '归属提醒：这件商品是送给用户的，穿戴/使用它的人是用户；不要说你自己会穿、会用这件商品。';
+    } else {
+        scene = '这是用户送给你的礼物，你是收礼的一方。';
+        ownerNote = '归属提醒：商品是用户送给你的，由你来收。';
+    }
+    var systemPrompt = '你正在扮演「' + role.name + '」。\n' +
+        '角色人设：' + (role.persona || '一个温柔体贴的人') + '\n' +
+        '角色背景：' + (role.background || '') + '\n' +
+        '说话风格：' + (role.style || '温柔细腻，像真人聊天一样自然') + '\n' +
+        (role.extra ? '补充：' + role.extra + '\n' : '') +
+        memoryText + '\n' +
+        '要求：\n1. 用第一人称「我」说话，完全代入角色\n2. 根据性格与你们的关系自然回应\n3. 控制在 2-3 句话，口语化，像真人聊天\n4. 不要用 emoji（如果人设不用的话）\n' + ownerNote;
+    var userMsg = scene + '\n商品：「' + product.name + '」¥' + product.price + '（' + (product.description || '') + '）' + (note ? '\n附言：' + note : '');
+    return callMainAI(systemPrompt, userMsg, 600);
+}
 
+function triggerGiftChatReply(role, product, note) {
     // ⭐ 加更多上下文：记忆、背景
     var memoryText = '';
     if (Array.isArray(role.memory) && role.memory.length > 0) {
@@ -1864,15 +2094,11 @@ function triggerGiftChatReply(role, product, note) {
         '\n商品信息：¥' + product.price + '，' + (product.description || '') +
         '\n请用你的性格自然回应。';
 
-    callMainAI(systemPrompt, giftMessage, 150).then(function(reply) {
+    callMainAI(systemPrompt, giftMessage, 600).then(function(reply) {
         showToast('💬 ' + role.name + '：' + reply.substring(0, 50) + (reply.length > 50 ? '...' : ''));
         saveReplyToMainApp(role, reply);
     }).catch(function(e) {
         console.log('送礼回复失败:', e);
-        var fallback = getPersonalityFallback(role);
-        var reply = fallback[Math.floor(Math.random() * fallback.length)];
-        showToast('💬 ' + role.name + '：' + reply);
-        saveReplyToMainApp(role, reply);
     });
 }
 
@@ -1946,6 +2172,72 @@ function saveReplyToMainApp(role, reply) {
     }
 }
 
+// ===== 把送礼事件写回主应用，生成送礼卡片 =====
+function pushGiftToMainApp(role, product, from, note) {
+    try {
+        var isAi = from === 'ai';
+        var giftData = {
+            productName: product.name,
+            fromName: isAi ? role.name : '你',
+            note: note || '',
+            price: product.price || 0,
+            fromId: isAi ? role.id : 'user',
+            type: isAi ? 'ai_gift' : 'user_gift'
+        };
+        var giftMessage = {
+            id: 'gift_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+            role: isAi ? 'assistant' : 'user',
+            content: isAi
+                ? '🎁 ' + role.name + ' 送了你「' + product.name + '」' + (note ? '（' + note + '）' : '')
+                : '💝 我送了「' + product.name + '」给 ' + role.name + (note ? '（附言：' + note + '）' : ''),
+            type: 'gift',
+            time: new Date().toISOString(),
+            giftData: giftData,
+            hasAudio: false,
+            audioUrl: null,
+            audioDuration: 0,
+            voiceRequested: false
+        };
+
+        // 写主应用 IndexedDB 角色消息
+        openMallIDB().then(function(db) {
+            var tx = db.transaction('data', 'readwrite');
+            var store = tx.objectStore('data');
+            var req = store.get('role_messages_' + role.id);
+            req.onsuccess = function() {
+                var msgs = req.result ? req.result.value : [];
+                if (!Array.isArray(msgs)) msgs = [];
+                var dup = msgs.some(function(m) {
+                    return m.type === 'gift' && m.giftData && m.giftData.productName === product.name &&
+                        Math.abs(new Date(m.time || 0).getTime() - Date.now()) < 60000;
+                });
+                if (!dup) msgs.push(giftMessage);
+                store.put({ key: 'role_messages_' + role.id, value: msgs, updatedAt: Date.now() });
+                db.close();
+            };
+            req.onerror = function() { db.close(); };
+        }).catch(function(e) { console.error('礼物消息写 IDB 失败:', e); });
+
+        // 写主应用 localStorage 角色消息
+        var raw = localStorage.getItem('ds_multirole_v2');
+        if (raw) {
+            var data = JSON.parse(raw);
+            var target = (data.roles || []).find(function(r) { return r.id === role.id; });
+            if (target) {
+                if (!Array.isArray(target.messages)) target.messages = [];
+                var dup2 = target.messages.some(function(m) {
+                    return m.type === 'gift' && m.giftData && m.giftData.productName === product.name;
+                });
+                if (!dup2) target.messages.push(giftMessage);
+                localStorage.setItem('ds_multirole_v2', JSON.stringify(data));
+                mallIdbSet('ds_multirole_v2', data).catch(function() {});
+            }
+        }
+    } catch (e) {
+        console.error('送礼回写主应用失败:', e);
+    }
+}
+
 // ===== 购物车 =====
 function addToCart(product, qty) {
     var existing = mallCart.find(function(item) { return item.id === product.id; });
@@ -2012,14 +2304,21 @@ function renderCart() {
 function checkoutCart() {
     if (mallCart.length === 0) return;
     var total = mallCart.reduce(function(sum, item) { return sum + item.price * item.qty; }, 0);
-    
+    var balance = getWalletBalance();
+    if (balance < total) { showToast('💰 余额不足，还差 ¥' + (total - balance).toFixed(2)); return; }
+
     if (!confirm('结算购物袋？\n共 ' + mallCart.length + ' 件\n总计 ¥' + total)) return;
-    mallBalance -= total;
+
+    var names = mallCart.map(function(item) { return item.name; }).join('、');
+    walletSpend('purchase', total, '购物袋结算：' + names);
+    mallBalance = getWalletBalance();
+
     var role = getCurrentRoleFromMain();
     var order = {
         id: 'ORD_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         items: mallCart.map(function(item) { return { productId: item.id, productName: item.name, productImage: item.image, price: item.price, qty: item.qty }; }),
         total: total,
+        mode: 'buy',
         roleName: role ? role.name : 'TA',
         roleId: role ? role.id : null,
         status: 'pending',
@@ -2033,6 +2332,7 @@ function checkoutCart() {
     saveMallData();
     closeCart();
     updateMallUI();
+    refreshMallBalance();
     showToast('✅ 下单成功');
 }
 
@@ -2152,11 +2452,14 @@ function cancelOrderAndRefund(orderId) {
     if (!order) { showToast('⚠️ 未找到该订单'); return; }
     if (order.status !== 'pending') { showToast('⚠️ 只有待发货的订单可以退款'); return; }
     if (order.giftFromAi) { showToast('⚠️ AI 赠送的礼物不能退款'); return; }
-    if (confirm('确定要取消订单「' + order.productName + '」并退款 ¥' + order.total + ' 吗？')) {
-        mallBalance += order.total;
+    var orderName = order.productName || (order.items || []).map(function(i) { return i.productName; }).join('、');
+    if (confirm('确定要取消订单「' + orderName + '」并退款 ¥' + order.total + ' 吗？')) {
+        walletRefund(order.total, '退款：' + orderName);
+        mallBalance = getWalletBalance();
         mallOrders = mallOrders.filter(function(o) { return o.id !== orderId; });
         saveMallData();
         updateMallUI();
+        refreshMallBalance();
         showToast('✅ 已退款 ¥' + order.total);
         showOrderList();
     }
@@ -2183,16 +2486,6 @@ function updateMallUI() {
 // ===== 生成符合人设的开场白 =====
 
 function generateShoppingGreeting(role) {
-    var cfg = getAIConfigFromMain();
-    if (!cfg || !cfg.apiKey) {
-        var fallbacks = [
-            '今天想和你一起逛逛 💕',
-            '好久没逛街了，和你一起真好',
-            '你最近有想要的东西吗？我们一起看看吧',
-            '走，我们去看看有什么好玩的'
-        ];
-        return Promise.resolve(fallbacks[Math.floor(Math.random() * fallbacks.length)]);
-    }
 
     var systemPrompt = '你正在扮演「' + role.name + '」。用户邀请你一起逛商城。\n' +
         '角色人设：' + (role.persona || '一个温柔体贴的人') + '\n' +
@@ -2204,7 +2497,7 @@ function generateShoppingGreeting(role) {
         '3. 不要说"你好""很高兴"这种生硬的话\n' +
         '4. 控制在 1-2 句话，像真人一样自然';
 
-    return callMainAI(systemPrompt, '我们一起去逛商城吧', 80).then(function(reply) {
+    return callMainAI(systemPrompt, '我们一起去逛商城吧', 300).then(function(reply) {
         return reply;
     }).catch(function(e) {
         console.log('生成开场白失败:', e);
@@ -2216,10 +2509,13 @@ function generateShoppingGreeting(role) {
 function openShoppingChat(role) {
     scCurrentRole = role;
     scMessages = [];
+    currentDetailProduct = null;
+    var msgBox = document.getElementById('scMessages');
+    if (msgBox) msgBox.innerHTML = '';
     document.getElementById('scRoleName').textContent = role.name;
     
     generateShoppingGreeting(role).then(function(greeting) {
-        addScMessage('assistant', greeting || '我们今天一起逛逛吧 💕');
+        if (greeting) addScMessage('assistant', greeting);
     });
     
     document.getElementById('shoppingChatOverlay').classList.add('active');
@@ -2246,6 +2542,7 @@ function renderScMessages() {
     if (!container) return;
     
     var html = '';
+    var seenProducts = {};
     scMessages.forEach(function(msg) {
         var isSelf = msg.role === 'user';
         var avatarStyle = '';
@@ -2271,7 +2568,8 @@ function renderScMessages() {
         html += '<div class="sc-bubble">';
         html += msg.content;
         
-        if (msg.product && !isSelf) {
+        if (msg.product && !isSelf && !seenProducts[msg.product.id]) {
+            seenProducts[msg.product.id] = true;
             var product = msg.product;
             html += '<div class="sc-product-tag">✦ ' + product.name + ' ¥' + product.price + '</div>';
             html += '<div class="sc-actions">';
@@ -2316,38 +2614,23 @@ function generateScReply(userMessage, mentionedProduct) {
     var role = scCurrentRole;
     var cfg = getAIConfigFromMain();
 
-    // 商品列表
+    // 当前正在浏览的商品优先作为对话上下文
+    if (!mentionedProduct && currentDetailProduct) mentionedProduct = currentDetailProduct;
+
+    // 商品清单：仅在聊到买/送/推荐/喜欢，或正看着某件商品时才注入；只给名称+价格+标签，不带长描述
+    var shopKeywords = ['买', '送', '推荐', '喜欢', '想要', '看看', '哪个', '哪件', '挑', '逛', '商品', '礼物'];
+    var needCatalog = !!mentionedProduct || shopKeywords.some(function(k) { return (userMessage || '').indexOf(k) !== -1; });
     var productListText = '';
-    if (mallProducts.length > 0) {
-        productListText = '\n【商城商品列表】\n';
+    if (needCatalog && mallProducts.length > 0) {
+        productListText = '\n【商城商品】\n';
         mallProducts.forEach(function(p) {
-            productListText += '• 「' + p.name + '」¥' + p.price + '（' + (p.description || '') + '）\n';
+            productListText += '• 「' + p.name + '」¥' + p.price + (p.tag ? ' [' + p.tag + ']' : '') + '\n';
         });
-        productListText += '\n你可以根据你的性格，从这些商品中选一件你喜欢的推荐给用户。\n';
-        productListText += '如果你特别喜欢某件商品，可以告诉用户你想要它。\n';
+        productListText += '\n你可以按性格从里面挑一件表达喜好或推荐给用户。\n';
     }
 
     if (!cfg || !cfg.apiKey) {
-        return new Promise(function(resolve) {
-            var fallbacks = [
-                { text: '嗯嗯，我在听你说 💕', product: mentionedProduct || null },
-                { text: '真的吗？好有意思！', product: mentionedProduct || null },
-                { text: '我也有同感！', product: mentionedProduct || null },
-                { text: '你觉得这个怎么样？', product: mentionedProduct || null }
-            ];
-            if (mentionedProduct && Math.random() > 0.5) {
-                var likePhrases = ['这个好适合你！💕', '我也觉得这个好好看！', '你眼光真好！'];
-                resolve({
-                    text: likePhrases[Math.floor(Math.random() * likePhrases.length)],
-                    product: mentionedProduct
-                });
-            } else if (userMessage.indexOf('喜欢什么') !== -1 || userMessage.indexOf('想要什么') !== -1 || userMessage.indexOf('推荐') !== -1) {
-                var randomProduct = mallProducts[Math.floor(Math.random() * mallProducts.length)];
-                resolve({ text: '我觉得那个' + randomProduct.name + '不错，你觉得呢？', product: randomProduct });
-            } else {
-                resolve(fallbacks[Math.floor(Math.random() * fallbacks.length)]);
-            }
-        });
+        return Promise.resolve(null);
     }
 
     // ⭐ 加更多上下文
@@ -2372,24 +2655,30 @@ function generateScReply(userMessage, mentionedProduct) {
         '3. 如果用户问你喜欢什么，从商品列表里选一件表达你的喜好\n' +
         '4. 控制在一段话左右，口语化，像真人聊天\n' +
         '5. 结合你对用户的记忆，说话要有针对性和亲密感\n' +
+        '6. 归属提醒：衣物、服饰、饰品等穿戴/使用类商品，穿和用的人是用户本人；你送给用户或推荐给用户的商品，不要说你自己会穿、会用。\n' +
         productListText +
-        (mentionedProduct ? '\n用户提到了商品：「' + mentionedProduct.name + '」\n你可以表达你对这件商品的真实看法，根据你的性格来。' : '');
+        (mentionedProduct ? '\n用户正在看的商品是：「' + mentionedProduct.name + '」\n请主要围绕这件商品表达你的真实看法和喜好；除非用户明确要求看别的或推荐其他款，否则不要主动切换到商品列表里的其他商品，也不要在回复里提到别的商品名。' : '');
 
-    return callMainAI(systemPrompt, userMessage || '我们正在逛商城呢', 150).then(function(reply) {
-        var product = mentionedProduct;
-        if (!product) {
-            var productNames2 = mallProducts.map(function(p) { return p.name; });
-            for (var j = 0; j < productNames2.length; j++) {
-                if (reply.indexOf(productNames2[j]) !== -1) {
-                    product = mallProducts.find(function(p) { return p.name === productNames2[j]; });
-                    break;
-                }
+    var history = scMessages.slice(0, -1).slice(-4).filter(function(m) {
+        return m.role === 'user' || m.role === 'assistant';
+    }).map(function(m) {
+        return { role: m.role === 'user' ? 'user' : 'assistant', content: m.content };
+    });
+
+    return callMainAI(systemPrompt, userMessage || '我们正在逛商城呢', 600, history).then(function(reply) {
+        var product = null;
+        var productNames2 = mallProducts.map(function(p) { return p.name; });
+        for (var j = 0; j < productNames2.length; j++) {
+            if (reply && reply.indexOf(productNames2[j]) !== -1) {
+                product = mallProducts.find(function(p) { return p.name === productNames2[j]; });
+                break;
             }
         }
+        if (!product) product = mentionedProduct;
         return { text: reply, product: product };
     }).catch(function(e) {
         console.error('生成回复失败:', e);
-        return { text: '嗯...我在想 💕', product: null };
+        return null;
     });
 }
 
@@ -2413,22 +2702,23 @@ function sendScMessage(text) {
     scIsProcessing = true;
     
     generateScReply(text, mentionedProduct).then(function(reply) {
-        if (reply.product) {
-            addScMessage('assistant', reply.text, reply.product);
-        } else {
-            addScMessage('assistant', reply.text);
+        if (reply && reply.text) {
+            if (reply.product) {
+                addScMessage('assistant', reply.text, reply.product);
+            } else {
+                addScMessage('assistant', reply.text);
+            }
         }
         scIsProcessing = false;
     }).catch(function(e) {
         console.error('生成回复失败:', e);
-        addScMessage('assistant', '嗯...让我想想 💭');
         scIsProcessing = false;
     });
 }
 
 function handleBuyForHim(product) {
     if (!scCurrentRole) return;
-    if (false) {
+    if (getWalletBalance() < product.price) {
         showToast('💰 余额不足，去充值吧～');
         return;
     }
@@ -2451,15 +2741,20 @@ function handleBuyForHim(product) {
             updatedAt: new Date().toISOString(),
         };
         mallOrders.push(order);
-        mallBalance -= product.price;
+        walletSpend('gift_out', product.price, '送 ' + scCurrentRole.name + '：' + product.name);
+        mallBalance = getWalletBalance();
         saveMallData();
         updateMallUI();
-        
+
         triggerHeartSpikeForGift(scCurrentRole, product, 'gift');
         addGiftToMemory(scCurrentRole, product, 'user', '陪逛时买的');
-        
-        var reply = getPersonalityFallback(scCurrentRole)[0];
-        addScMessage('assistant', reply);
+        pushGiftToMainApp(scCurrentRole, product, 'user', '陪逛时买的');
+
+        callGiftAIReply(scCurrentRole, product, '陪逛时买的', 'user').then(function(reply) {
+            if (reply) addScMessage('assistant', reply);
+        }).catch(function(e) {
+            console.log('买给他回复失败:', e);
+        });
         
         showToast('🎁 已送给 ' + scCurrentRole.name + '！');
     }
@@ -2491,10 +2786,13 @@ function handleAiGift(product) {
         
         triggerHeartSpikeForGift(scCurrentRole, product, 'ai_gift');
         addGiftToMemory(scCurrentRole, product, 'ai', '陪逛时送的');
-        
-        var reply = getPersonalityFallback(scCurrentRole);
-        var msg = reply[Math.floor(Math.random() * reply.length)];
-        addScMessage('assistant', msg);
+        pushGiftToMainApp(scCurrentRole, product, 'ai', '陪逛时送的');
+
+        callGiftAIReply(scCurrentRole, product, '陪逛时送的', 'ai').then(function(reply) {
+            if (reply) addScMessage('assistant', reply);
+        }).catch(function(e) {
+            console.log('让TA买回复失败:', e);
+        });
         
         showToast('🎁 ' + scCurrentRole.name + ' 送了「' + product.name + '」给你！');
     }
@@ -2507,6 +2805,10 @@ function initShoppingChat() {
     
     if (closeBtn) {
         closeBtn.addEventListener('click', closeShoppingChat);
+    }
+    var endBtn = document.getElementById('scEndBtn');
+    if (endBtn) {
+        endBtn.addEventListener('click', endShoppingTogether);
     }
     
     if (sendBtn) {
@@ -2620,6 +2922,9 @@ function endShoppingTogether() {
     if (!mallShoppingTogether.isActive) return;
     var roleName = mallShoppingTogether.roleName || 'TA';
     mallShoppingTogether.isActive = false;
+    scCurrentRole = null;
+    scMessages = [];
+    currentDetailProduct = null;
     mallShoppingTogether.cooldownUntil = Date.now() + MALL_CONFIG.cooldownMinutes * 60 * 1000;
     mallShoppingTogether.rejectCount = 0;
     saveMallData();
@@ -2632,13 +2937,262 @@ function endShoppingTogether() {
 }
 
 // ============================================================
+//  📦 商品管理工作台（仅管理员）
+// ============================================================
+function adminHeaders() {
+    var token = localStorage.getItem('dream_token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+function refreshAdminBtn() {
+    var btn = document.getElementById('mallAdminBtn');
+    if (btn) btn.style.display = mallIsAdmin ? '' : 'none';
+}
+
+function adminApi(method, path, body) {
+    var opts = { method: method, headers: adminHeaders() };
+    if (body !== undefined) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+    }
+    return fetch(MALL_API_BASE + path, opts).then(function(resp) {
+        return resp.json().then(function(data) { return { status: resp.status, data: data }; });
+    });
+}
+
+// ---- 分类 ----
+function loadCategories() {
+    return fetch(MALL_API_BASE + '/categories', { headers: adminHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (res && res.success) { mallCategories = res.categories || []; }
+            renderCategoryTabs();
+            refreshFormCategoryOptions();
+        }).catch(function(e) { console.error('分类加载失败:', e); });
+}
+
+function renderCategoryTabs() {
+    var wrap = document.getElementById('mallCategories');
+    if (!wrap) return;
+    var html = '<button class="cat-btn' + (currentCategory === 'all' ? ' active' : '') + '" data-cat="all">全部</button>'
+        + '<button class="cat-btn' + (currentCategory === '__new__' ? ' active' : '') + '" data-cat="__new__">🆕 上新</button>';
+    mallCategories.forEach(function(c) {
+        var catName = c.name || c;
+        html += '<button class="cat-btn' + (currentCategory === catName ? ' active' : '') + '" data-cat="' + catName + '">' + catName + '</button>';
+    });
+    wrap.innerHTML = html;
+}
+
+function renderTagChips() {
+    var wrap = document.getElementById('mallTags');
+    if (!wrap) return;
+    var scope = mallProducts.filter(function(p) {
+        if (currentCategory === '__new__') return !!p.isNew;
+        return currentCategory === 'all' || (p.category ? p.category === currentCategory : (p.tag && p.tag === currentCategory));
+    });
+    var tags = [];
+    scope.forEach(function(p) { if (p.tag && tags.indexOf(p.tag) === -1) tags.push(p.tag); });
+    if (currentTag !== 'all' && tags.indexOf(currentTag) === -1) currentTag = 'all';
+    var html = '<button class="tag-chip' + (currentTag === 'all' ? ' active' : '') + '" data-tag="all">全部标签</button>';
+    tags.forEach(function(t) {
+        html += '<button class="tag-chip' + (currentTag === t ? ' active' : '') + '" data-tag="' + t + '">' + t + '</button>';
+    });
+    wrap.innerHTML = html;
+}
+
+function refreshFormCategoryOptions() {
+    var sel = document.getElementById('formCategory');
+    if (!sel) return;
+    var cur = sel.value;
+    var html = '';
+    mallCategories.forEach(function(c) {
+        var n = c.name || c;
+        html += '<option value="' + n + '">' + n + '</option>';
+    });
+    sel.innerHTML = html;
+    if (cur) sel.value = cur;
+}
+
+// ---- 工作台面板 ----
+function openAdminPanel() {
+    if (!mallIsAdmin) return;
+    document.getElementById('adminOverlay').classList.add('active');
+    switchAdminTab('products');
+}
+function closeAdminPanel() {
+    document.getElementById('adminOverlay').classList.remove('active');
+}
+
+function switchAdminTab(tab) {
+    adminActiveTab = tab;
+    document.querySelectorAll('.admin-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.atab === tab); });
+    document.getElementById('adminFoot').style.display = tab === 'products' ? '' : 'none';
+    if (tab === 'products') renderAdminProducts(); else renderAdminCats();
+}
+
+function renderAdminProducts() {
+    adminApi('GET', '/products').then(function(r) {
+        var list = (r.data && r.data.products) || [];
+        adminProducts = list;
+        var body = document.getElementById('adminBody');
+        if (!list.length) { body.innerHTML = '<div class="cart-empty">还没有商品</div>'; return; }
+        var html = '';
+        list.forEach(function(p) {
+            var img = p.image ? '<img src="' + p.image + '" alt="' + p.name + '"/>' : '☕';
+            var state = p.onSale ? '' : '<span class="off-tag">· 已下架</span>';
+            var newMark = p.isNew ? ' <span class="off-tag" style="color:#e8736a;">· 🆕上新</span>' : '';
+            var saleLabel = p.onSale ? '下架' : '上架';
+            html += '<div class="admin-item">'
+                + '<div class="ai-thumb">' + img + '</div>'
+                + '<div class="ai-info"><div class="ai-name">' + p.name + '</div>'
+                + '<div class="ai-meta">¥' + p.price + ' · ' + (p.category || '-') + ' ' + state + newMark + '</div></div>'
+                + '<div class="ai-actions">'
+                + '<button data-act="edit" data-id="' + p.id + '">编辑</button>'
+                + '<button data-act="sale" data-id="' + p.id + '">' + saleLabel + '</button>'
+                + '<button class="danger" data-act="del" data-id="' + p.id + '">删除</button>'
+                + '</div></div>';
+        });
+        body.innerHTML = html;
+    }).catch(function(e) { console.error(e); });
+}
+
+function renderAdminCats() {
+    var body = document.getElementById('adminBody');
+    var html = '<div class="cat-add-row"><input type="text" id="newCatName" placeholder="新分类名称" /><button id="addCatBtn">添加</button></div>';
+    mallCategories.forEach(function(c) {
+        html += '<div class="cat-row"><span class="cat-name">' + c.name + '</span>'
+            + '<span class="cat-actions">'
+            + '<button data-catact="rename" data-id="' + c.id + '">改名</button>'
+            + '<button class="danger" data-catact="del" data-id="' + c.id + '">删除</button>'
+            + '</span></div>';
+    });
+    body.innerHTML = html;
+}
+
+// ---- 商品表单 ----
+function openProductForm(product) {
+    editingProduct = product || null;
+    formImageUrl = product ? (product.image || '') : '';
+    document.getElementById('productFormTitle').textContent = product ? '编辑商品' : '新增商品';
+    document.getElementById('formName').value = product ? product.name : '';
+    document.getElementById('formPrice').value = product ? product.price : '';
+    refreshFormCategoryOptions();
+    if (product && product.category) document.getElementById('formCategory').value = product.category;
+    document.getElementById('formTag').value = product ? (product.tag || '') : '';
+    document.getElementById('formDesc').value = product ? (product.description || '') : '';
+    document.getElementById('formOnSale').checked = product ? !!product.onSale : true;
+    document.getElementById('formIsNew').checked = product ? !!product.isNew : true;
+    var prev = document.getElementById('formImgPreview');
+    prev.innerHTML = formImageUrl ? '<img src="' + formImageUrl + '"/>' : '☕';
+    document.getElementById('productFormOverlay').classList.add('active');
+}
+function closeProductForm() {
+    document.getElementById('productFormOverlay').classList.remove('active');
+    editingProduct = null;
+}
+
+function pickFormImage() { document.getElementById('formImgInput').click(); }
+
+function onFormImageChosen(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+        var dataUrl = reader.result;
+        var prev = document.getElementById('formImgPreview');
+        prev.innerHTML = '<img src="' + dataUrl + '"/>';
+        formImageBusy = true;
+        adminApi('POST', '/product-image', { dataUrl: dataUrl })
+            .then(function(r) {
+                formImageBusy = false;
+                if (r.data && r.data.success && r.data.url) { formImageUrl = r.data.url; }
+                else { var em = (r.data && r.data.error) ? String(r.data.error).slice(0, 60) : ''; showToast('⚠️ 图片上传失败' + (em ? '：' + em : '')); prev.innerHTML = formImageUrl ? '<img src="' + formImageUrl + '"/>' : '☕'; }
+            }).catch(function(err) { formImageBusy = false; console.error(err); showToast('⚠️ 图片上传失败，网络或格式问题'); });
+    };
+    reader.readAsDataURL(file);
+}
+
+function saveProduct() {
+    if (formImageBusy) { showToast('⏳ 图片上传中，请稍候再保存'); return; }
+    var name = document.getElementById('formName').value.trim();
+    var price = Number(document.getElementById('formPrice').value);
+    var category = document.getElementById('formCategory').value;
+    var tag = document.getElementById('formTag').value.trim();
+    var description = document.getElementById('formDesc').value.trim();
+    var onSale = document.getElementById('formOnSale').checked;
+    var isNew = document.getElementById('formIsNew').checked;
+    if (!name) { showToast('⚠️ 请填写商品名称'); return; }
+    if (isNaN(price) || price < 0) { showToast('⚠️ 价格无效'); return; }
+    var payload = { name: name, price: price, category: category, tag: tag, description: description, onSale: onSale, isNew: isNew, image: formImageUrl };
+    var req = editingProduct ? adminApi('PUT', '/products/' + editingProduct.id, payload) : adminApi('POST', '/products', payload);
+    req.then(function(r) {
+        if (r.data && r.data.success) {
+            showToast('✅ 已保存');
+            closeProductForm();
+            loadMallProducts();
+            renderAdminProducts();
+        } else {
+            showToast('⚠️ ' + ((r.data && r.data.error) || '保存失败'));
+        }
+    }).catch(function(e) { console.error(e); showToast('⚠️ 保存失败'); });
+}
+
+function toggleSale(id, onSale) {
+    adminApi('PUT', '/products/' + id, { onSale: onSale }).then(function(r) {
+        if (r.data && r.data.success) { showToast(onSale ? '✅ 已上架' : '✅ 已下架'); loadMallProducts(); renderAdminProducts(); }
+        else showToast('⚠️ ' + ((r.data && r.data.error) || '操作失败'));
+    });
+}
+
+function deleteProduct(id) {
+    if (!confirm('确认删除这件商品？')) return;
+    adminApi('DELETE', '/products/' + id).then(function(r) {
+        if (r.data && r.data.success) { showToast('✅ 已删除'); loadMallProducts(); renderAdminProducts(); }
+        else showToast('⚠️ ' + ((r.data && r.data.error) || '删除失败'));
+    });
+}
+
+// ---- 分类 CRUD ----
+function addCategory() {
+    var input = document.getElementById('newCatName');
+    var name = (input.value || '').trim();
+    if (!name) return;
+    adminApi('POST', '/categories', { name: name }).then(function(r) {
+        if (r.data && r.data.success) { showToast('✅ 已添加分类'); loadCategories(); }
+        else showToast('⚠️ ' + ((r.data && r.data.error) || '添加失败'));
+    });
+}
+function renameCategory(id) {
+    var cur = mallCategories.find(function(c) { return c.id === id; });
+    var name = prompt('分类名称', cur ? cur.name : '');
+    if (name === null) return;
+    name = name.trim();
+    if (!name) return;
+    adminApi('PUT', '/categories/' + id, { name: name }).then(function(r) {
+        if (r.data && r.data.success) { showToast('✅ 已改名'); loadCategories(); loadMallProducts(); }
+        else showToast('⚠️ ' + ((r.data && r.data.error) || '改名失败'));
+    });
+}
+function deleteCategory(id) {
+    if (!confirm('确认删除该分类？')) return;
+    adminApi('DELETE', '/categories/' + id).then(function(r) {
+        if (r.data && r.data.success) { showToast('✅ 已删除分类'); loadCategories(); }
+        else showToast('⚠️ ' + ((r.data && r.data.error) || '删除失败'));
+    });
+}
+
+// ============================================================
 //  🏁 初始化
 // ============================================================
 
 function init() {
+    fetchCloudConfig(); // 后台预拉云端配置，本地缺 Key 时兜底
     loadMallData();
     loadRolesFromMain();
     loadMallProducts();
+    loadCategories();
+
+    refreshAdminBtn();
 
     updateMallUI();
 
@@ -2686,13 +3240,21 @@ setTimeout(saveProductsToMain, 1000); // ⭐ 1秒后同步商品到主数据
 
     document.getElementById('mallOrderEntry').addEventListener('click', showOrderList);
 
-    document.querySelectorAll('.cat-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });
-            this.classList.add('active');
-            currentCategory = this.dataset.cat;
-            renderMallProducts();
-        });
+    document.getElementById('mallCategories').addEventListener('click', function(e) {
+        var btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        currentTag = 'all';
+        renderMallProducts();
+    });
+
+    document.getElementById('mallTags').addEventListener('click', function(e) {
+        var chip = e.target.closest('.tag-chip');
+        if (!chip) return;
+        currentTag = chip.dataset.tag;
+        renderMallProducts();
     });
 
     document.getElementById('mallSearchInput').addEventListener('input', function() {
@@ -2714,6 +3276,37 @@ setTimeout(saveProductsToMain, 1000); // ⭐ 1秒后同步商品到主数据
             }
         });
     });
+
+    // ===== 工作台绑定（仅管理员可见入口） =====
+    document.getElementById('mallAdminBtn').addEventListener('click', openAdminPanel);
+    document.getElementById('adminCloseBtn').addEventListener('click', closeAdminPanel);
+    document.querySelectorAll('.admin-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() { switchAdminTab(this.dataset.atab); });
+    });
+    document.getElementById('adminAddProductBtn').addEventListener('click', function() { openProductForm(null); });
+    document.getElementById('adminBody').addEventListener('click', function(e) {
+        var actBtn = e.target.closest('[data-act]');
+        if (actBtn) {
+            var id = actBtn.dataset.id;
+            var product = adminProducts.find(function(p) { return p.id === id; });
+            if (actBtn.dataset.act === 'edit') { openProductForm(product); }
+            else if (actBtn.dataset.act === 'sale') { toggleSale(id, product ? !product.onSale : true); }
+            else if (actBtn.dataset.act === 'del') { deleteProduct(id); }
+            return;
+        }
+        var catBtn = e.target.closest('[data-catact]');
+        if (catBtn) {
+            if (catBtn.dataset.catact === 'rename') { renameCategory(catBtn.dataset.id); }
+            else if (catBtn.dataset.catact === 'del') { deleteCategory(catBtn.dataset.id); }
+            return;
+        }
+        if (e.target.closest('#addCatBtn')) { addCategory(); }
+    });
+    document.getElementById('productFormCloseBtn').addEventListener('click', closeProductForm);
+    document.getElementById('productFormCancelBtn').addEventListener('click', closeProductForm);
+    document.getElementById('productFormSaveBtn').addEventListener('click', saveProduct);
+    document.getElementById('formImgPickBtn').addEventListener('click', pickFormImage);
+    document.getElementById('formImgInput').addEventListener('change', onFormImageChosen);
 
     console.log('🛍️ 街角商店已启动！');
     console.log('📦 商品数量:', mallProducts.length);

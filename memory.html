@@ -27,7 +27,9 @@ body {
     width: 100%;
     max-width: 430px;
     height: 100vh;
+    height: 100dvh;
     max-height: 100vh;
+    max-height: 100dvh;
     background: #F4F2F7;
     border-radius: 0;
     overflow: hidden;
@@ -286,9 +288,12 @@ body {
 /* ===== 主内容区 ===== */
 .memory-content {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 16px 24px;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 12px 16px calc(28px + var(--safe-bottom));
     margin-top: 0;
     position: relative;
     z-index: 3;
@@ -707,7 +712,7 @@ body {
     padding: 8px 0 0;
     overflow: hidden;
     transition: max-height 0.3s ease;
-    max-height: 9999px;
+    max-height: 200000px;
 }
 
 .mem-category .cat-body.collapsed { max-height: 0; padding: 0; }
@@ -969,6 +974,54 @@ body {
 .mem-add-section .add-btn:active { transform: scale(0.95); }
 .mem-add-section .add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* ===== period113：头部/添加条固定，仅记忆区滚动 + 整体收紧 ===== */
+.memory-content { padding: 0 16px 12px; }
+.memory-top { padding-bottom: 0; }
+.memory-title { font-size: 21px; letter-spacing: 1px; gap: 8px; }
+.memory-title i { font-size: 19px; }
+.memory-subtitle { font-size: 11px; margin-top: 2px; letter-spacing: .5px; }
+
+.mem-head {
+  position: sticky; top: 0; z-index: 9;
+  margin: 0 -16px 8px;
+  padding: 8px 16px 10px;
+  background: linear-gradient(180deg, rgba(244,242,247,.97) 72%, rgba(244,242,247,.84));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 6px 16px rgba(184,165,199,.08);
+}
+.mem-head .role-strip { padding: 0 2px 8px; gap: 8px; }
+.mem-head .relation-card { padding: 8px 12px 7px; border-radius: 16px; margin-bottom: 8px; }
+.mem-head .rc-title { margin-bottom: 5px; font-size: 10px; letter-spacing: 1.2px; }
+.mem-head .rc-number { font-size: 17px; }
+.mem-head .rc-label { font-size: 8px; margin-top: 1px; }
+.mem-head .relation-card .rc-progress { margin-top: 6px; }
+.mem-head .relation-card .rc-stages { margin-top: 3px; font-size: 9px; }
+.mem-head .memory-tabs { margin-bottom: 0; padding: 4px; }
+
+.mem-add-section {
+  position: sticky; bottom: 0; z-index: 9;
+  margin: 12px -16px -12px;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(0deg, rgba(244,242,247,.98) 72%, rgba(244,242,247,.86));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 -6px 18px rgba(184,165,199,.12);
+}
+
+/* ===== period114：添加条吸在窗口最底（sticky 贴底 + 底部留白 0 + 末尾占位），杜绝下方露卡片 ===== */
+.memory-content { padding: 0 16px 0; }
+.mem-spacer { height: 84px; }
+.mem-add-section {
+  position: sticky; bottom: 0; z-index: 30;
+  margin: 12px -16px 0;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(0deg, rgba(244,242,247,.985) 72%, rgba(244,242,247,.9));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 -6px 18px rgba(184,165,199,.14);
+}
+
 /* 确认弹窗 */
 .confirm-overlay {
     position: fixed;
@@ -1072,7 +1125,7 @@ body {
 }
 
 @media (max-width: 460px) {
-    .phone-frame { border-radius: 0; height: 100vh; max-height: 100vh; }
+    .phone-frame { border-radius: 0; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; }
     body { padding: 0; }
 }
 
@@ -1128,6 +1181,7 @@ body {
     <!-- 内容区 -->
     <div class="memory-content">
 
+      <div class="mem-head">
         <!-- 角色选择条 -->
         <div class="role-strip" id="roleStrip"></div>
 
@@ -1174,6 +1228,7 @@ body {
                 <span class="tab-icon"><i class="fas fa-brain"></i></span>记忆库
             </button>
         </div>
+      </div><!-- /mem-head -->
 
         <!-- 面板 -->
         <div class="memory-panel active" id="panelSummary"></div>
@@ -1330,6 +1385,30 @@ function idbGet(key) {
 
 var API_BASE = 'https://lunar-reverie.top/api';
 function getBrainToken() { return localStorage.getItem('dream_token') || localStorage.getItem('token'); }
+function forgetBrainCharacter(roleId) {
+    try {
+        var token = getBrainToken();
+        if (!token || !roleId) return;
+        fetch(API_BASE + '/brain/forget', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roleId: roleId })
+        }).catch(function() {});
+    } catch (e) {}
+}
+function forgetBrainMemory(roleId, text) {
+    try {
+        var token = getBrainToken();
+        if (!token || !roleId) return;
+        var t = String(text || '').trim();
+        if (!t) return;
+        fetch(API_BASE + '/brain/forget_memory', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roleId: roleId, text: t.slice(0, 2000) })
+        }).catch(function() {});
+    } catch (e) {}
+}
 function cloudLoadData() {
     var token = getBrainToken();
     if (!token) return Promise.reject(new Error('无登录令牌'));
@@ -1811,6 +1890,7 @@ function renderSummary(role) {
         btn.addEventListener('click', function() {
             showConfirm('删除当前摘要', '确定要删除当前摘要吗？', function() {
                 if (role.extendedState) {
+                    forgetBrainMemory(role.id, currentSummary);
                     role.extendedState.contextSummary = '你们还没有深入聊过，ta好像还在了解你。';
                     saveData();
                     renderSummary(role);
@@ -1913,6 +1993,7 @@ function renderMemory(role) {
     }
 
     // 添加记忆
+    html += '<div class="mem-spacer"></div>';
     html += '<div class="mem-add-section">' +
         '<input type="text" id="memoryAddInput" placeholder="添加新记忆..." maxlength="100" />' +
         '<button class="add-btn" id="memoryAddBtn"><i class="fas fa-plus"></i> 添加</button>' +
@@ -2081,7 +2162,7 @@ function bindMemoryEvents(role) {
             showConfirm('批量删除', '确定要删除选中的 ' + selectedMemories.length + ' 条记忆吗？此操作不可恢复！', function() {
                 var count = selectedMemories.length;
                 if (role.memory) {
-                    selectedMemories.forEach(function(t) { markMemDeleted(role, t); });
+                    selectedMemories.forEach(function(t) { markMemDeleted(role, t); forgetBrainMemory(role.id, t); });
                     role.memory = role.memory.filter(function(m) {
                         return selectedMemories.indexOf(getMemoryText(m)) === -1;
                     });
@@ -2127,6 +2208,7 @@ function bindMemoryEvents(role) {
                     });
                     if (idx !== -1) {
                         markMemDeleted(role, text);
+                        forgetBrainMemory(role.id, text);
                         role.memory.splice(idx, 1);
                         saveData();
                         renderMemory(role);

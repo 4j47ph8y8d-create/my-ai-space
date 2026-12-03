@@ -7,24 +7,27 @@
     <link href="https://fonts.googleapis.com/css2?family=VT323&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #12101a;
-            --text-color: #e0e0e0;
-            --wood-dark: #5c3a21;
-            --wood-light: #cda87b;
-            
-            /* 红黄蓝紫四色 */
+            --bg-color: #0a0a14;
+            --panel: rgba(14, 16, 28, 0.82);
+            --text-color: #e8f6ff;
+            --text-dim: rgba(200, 230, 240, 0.55);
+
+            /* 粉黄青紫四色 */
             --color-red: #ff2a6d;
             --color-yellow: #f9f002;
             --color-blue: #05d9e8;
             --color-purple: #b967ff;
+            --line: rgba(5, 217, 232, 0.35);
         }
         body {
             margin: 0; padding: 0;
             background-color: var(--bg-color);
-            background-image: 
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
+            background-image:
+                radial-gradient(circle at 18% 8%, rgba(255,42,109,0.12), transparent 45%),
+                radial-gradient(circle at 85% 92%, rgba(5,217,232,0.12), transparent 45%),
+                linear-gradient(rgba(5,217,232,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(5,217,232,0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 22px 22px, 22px 22px;
             color: var(--text-color);
             font-family: 'ZCOOL QingKe HuangYou', 'VT323', monospace;
             display: flex; flex-direction: column;
@@ -36,97 +39,120 @@
         .header {
             width: 100%; display: flex; justify-content: flex-start; align-items: center;
             padding: 15px 20px; box-sizing: border-box;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }
         .back-btn {
-            background: none; border: none; color: var(--color-blue);
-            font-size: 28px; cursor: pointer; font-family: inherit;
-            text-shadow: 0 0 5px var(--color-blue);
-            display: flex; align-items: center; gap: 5px;
+            background: none; border: 1px solid var(--line); color: var(--color-blue);
+            font-size: 22px; cursor: pointer; font-family: inherit;
+            text-shadow: 0 0 8px var(--color-blue);
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 8px;
+            background: rgba(5,217,232,0.06);
         }
-        
+
         /* 标题 */
-        .title-area { text-align: center; margin-bottom: 30px; }
+        .title-area { text-align: center; margin-bottom: 26px; }
         h1 {
-            font-family: 'Press Start 2P', 'VT323', monospace;
-            font-size: 32px; margin: 0;
+            font-family: 'ZCOOL QingKe HuangYou', 'VT323', monospace;
+            font-size: 30px; margin: 0;
             color: #fff;
-            text-shadow: 3px 3px 0 var(--color-red), -2px -2px 0 var(--color-blue);
-            letter-spacing: 2px;
+            text-shadow: 0 0 16px rgba(5,217,232,0.9), 0 0 32px rgba(255,42,109,0.55);
+            letter-spacing: 4px;
         }
         .subtitle {
-            color: #888; margin-top: 10px; font-size: 22px; letter-spacing: 2px;
+            color: var(--text-dim); margin-top: 10px; font-size: 18px; letter-spacing: 3px;
         }
 
         /* 游戏卡片网格 */
         .game-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 25px;
+            gap: 28px 22px;
             width: 90%;
-            max-width: 320px;
-            margin-bottom: auto; /* 把按钮推到下面 */
+            max-width: 330px;
+            margin-bottom: auto;
         }
 
-        /* 木质边框卡片 */
+        /* 赛博 HUD 圆环卡片 */
         .game-card {
             position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            background-color: var(--wood-dark);
-            border: 4px solid #3a1e0b;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            
-            /* 木纹内陷质感 */
-            box-shadow: inset 4px 4px 0 rgba(255,255,255,0.1), inset -4px -4px 0 rgba(0,0,0,0.4);
-            transition: all 0.1s;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            cursor: pointer; background: transparent; border: none;
+            transition: transform 0.18s, filter 0.18s;
         }
-
-        /* 内圈的木框 */
-        .card-inner {
-            width: 82%; height: 82%;
-            background-color: #1a1a24;
-            border: 4px solid;
-            border-radius: 8px;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-            transition: all 0.2s;
+        .ring-wrap {
+            position: relative; width: 122px; height: 122px;
+            display: flex; justify-content: center; align-items: center;
         }
+        .ring-hud { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .ring-hud circle { fill: none; stroke: currentColor; stroke-width: 2; }
+        .ring-hud .tick { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
-        /* 选中状态的凸起效果 */
+        .game-icon-svg {
+            width: 52px; height: 52px; position: relative; z-index: 1;
+            filter: drop-shadow(0 0 10px currentColor);
+            transition: transform 0.18s, filter 0.18s;
+        }
+        .game-title { font-size: 20px; letter-spacing: 3px; }
+
+        /* 四个卡片的颜色定义（currentColor 驱动圆环/图标/文字） */
+        .card-red { color: var(--color-red); }
+        .card-yellow { color: var(--color-yellow); }
+        .card-blue { color: var(--color-blue); }
+        .card-purple { color: var(--color-purple); }
+        .game-card .ring-hud { opacity: 0.5; }
+
+        /* 选中状态：上浮放大 + 圆环双向旋转 + 辉光脉冲 + 整体不规则抖动 */
         .game-card.active {
-            transform: translateY(-5px); /* 整体上浮 */
-            box-shadow: inset 2px 2px 0 rgba(255,255,255,0.2), inset -2px -2px 0 rgba(0,0,0,0.4), 0 10px 15px rgba(0,0,0,0.5);
+            animation: cardGlow 1.4s ease-in-out infinite, cardJitter 0.32s steps(2) infinite;
         }
-        
-        /* 四个卡片的颜色定义 */
-        .card-red .card-inner { border-color: var(--color-red); box-shadow: 0 0 10px rgba(255,42,109,0.3) inset; }
-        .card-red.active .card-inner { box-shadow: 0 0 20px rgba(255,42,109,0.8) inset; }
-        .card-red .game-title { color: var(--color-red); text-shadow: 0 0 5px var(--color-red); }
-        .card-red.active .game-title { text-shadow: 0 0 10px var(--color-red); }
+        .game-card.active .ring-hud { opacity: 1; filter: drop-shadow(0 0 8px currentColor); }
+        .ring-outer, .ring-inner { transform-box: fill-box; transform-origin: center; }
+        .game-card.active .ring-outer { animation: ringSpin 7s linear infinite; }
+        .game-card.active .ring-inner { animation: ringSpin 10s linear infinite reverse; }
+        .game-card.active .game-icon-svg {
+            transform: scale(1.12);
+            filter: drop-shadow(2px 0 rgba(255,42,109,0.85)) drop-shadow(-2px 0 rgba(5,217,232,0.85)) drop-shadow(0 0 14px currentColor);
+        }
+        .game-card.active .game-title { text-shadow: 0 0 10px currentColor; }
 
-        .card-yellow .card-inner { border-color: var(--color-yellow); box-shadow: 0 0 10px rgba(249,240,2,0.3) inset; }
-        .card-yellow.active .card-inner { box-shadow: 0 0 20px rgba(249,240,2,0.8) inset; }
-        .card-yellow .game-title { color: var(--color-yellow); text-shadow: 0 0 5px var(--color-yellow); }
-        .card-yellow.active .game-title { text-shadow: 0 0 10px var(--color-yellow); }
+        @keyframes ringSpin { to { transform: rotate(360deg); } }
+        @keyframes cardGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.28); } }
 
-        .card-blue .card-inner { border-color: var(--color-blue); box-shadow: 0 0 10px rgba(5,217,232,0.3) inset; }
-        .card-blue.active .card-inner { box-shadow: 0 0 20px rgba(5,217,232,0.8) inset; }
-        .card-blue .game-title { color: var(--color-blue); text-shadow: 0 0 5px var(--color-blue); }
-        .card-blue.active .game-title { text-shadow: 0 0 10px var(--color-blue); }
-
-        .card-purple .card-inner { border-color: var(--color-purple); box-shadow: 0 0 10px rgba(185,103,255,0.3) inset; }
-        .card-purple.active .card-inner { box-shadow: 0 0 20px rgba(185,103,255,0.8) inset; }
-        .card-purple .game-title { color: var(--color-purple); text-shadow: 0 0 5px var(--color-purple); }
-        .card-purple.active .game-title { text-shadow: 0 0 10px var(--color-purple); }
-
-        /* 游戏图标与文字 */
-        .game-icon-svg { width: 50px; height: 50px; margin-bottom: 5px; }
-        .game-title { font-size: 22px; letter-spacing: 2px; }
+        /* 选中时的 glitch：边缘随机闪现的不规则多色马赛克模块（像素碎块团） */
+        .glitch-bits { position: absolute; inset: 0; pointer-events: none; }
+        .glitch-bits .mosaic { position: absolute; opacity: 0; mix-blend-mode: screen; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+        .glitch-bits .mosaic b { position: absolute; display: block; }
+        .game-card.active .glitch-bits .mosaic {
+            animation: var(--anim) var(--dur) steps(2) infinite;
+            animation-delay: var(--delay);
+        }
+        /* 失帧闪现：每个周期只亮极短一帧，之后隐藏，横向轻微错位 */
+        @keyframes framePopA {
+            0%   { opacity: 0; transform: translate(0, 0); }
+            8%   { opacity: 1; transform: translate(4px, 0); }
+            14%  { opacity: 0; transform: translate(4px, 0); }
+            100% { opacity: 0; }
+        }
+        @keyframes framePopB {
+            0%   { opacity: 0; transform: translate(0, 0); }
+            12%  { opacity: 0.9; transform: translate(-5px, 1px); }
+            18%  { opacity: 0; transform: translate(-5px, 1px); }
+            100% { opacity: 0; }
+        }
+        @keyframes framePopC {
+            0%   { opacity: 0; transform: translate(0, 0); }
+            6%   { opacity: 1; transform: translate(3px, -1px); }
+            11%  { opacity: 0; transform: translate(3px, -1px); }
+            100% { opacity: 0; }
+        }
+        @keyframes cardJitter {
+            0%   { transform: translateY(-5px) scale(1.05) translate(0,0); }
+            25%  { transform: translateY(-5px) scale(1.05) translate(-2px,1px); }
+            50%  { transform: translateY(-5px) scale(1.05) translate(2px,-1px); }
+            75%  { transform: translateY(-5px) scale(1.05) translate(-1px,2px); }
+            100% { transform: translateY(-5px) scale(1.05) translate(0,0); }
+        }
 
         /* 底部“开始游戏”按钮 */
         .footer-area {
@@ -137,53 +163,56 @@
             margin-bottom: 20px;
         }
         .start-btn {
-            background-color: #333;
-            border: 4px solid #555;
-            color: #888;
+            background: rgba(120,120,140,0.12);
+            border: 1px solid #444;
+            color: var(--text-dim);
             font-family: inherit;
-            font-size: 28px;
-            letter-spacing: 4px;
-            padding: 15px 60px;
-            border-radius: 50px; /* 椭圆 */
-            box-shadow: inset 0 4px 0 rgba(255,255,255,0.1), inset 0 -4px 0 rgba(0,0,0,0.4), 0 6px 0 #000;
-            cursor: not-allowed; /* 没选游戏时不可点击 */
-            transition: all 0.1s;
+            font-size: 24px;
+            letter-spacing: 5px;
+            padding: 14px 54px;
+            border-radius: 10px;
+            cursor: not-allowed;
+            transition: all 0.15s;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
         }
-        
+
         /* 选中游戏后按钮的亮起状态 */
         .start-btn.enabled {
             color: #fff;
+            background: rgba(5,217,232,0.1);
             border-color: var(--color-blue);
             text-shadow: 0 0 10px var(--color-blue);
-            box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -4px 0 rgba(0,0,0,0.4), 0 6px 0 #000, 0 0 15px var(--color-blue);
+            box-shadow: 0 0 18px rgba(5,217,232,0.4), inset 0 0 14px rgba(5,217,232,0.12);
             cursor: pointer;
         }
         .start-btn.enabled:active {
-            transform: translateY(6px);
-            box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -4px 0 rgba(0,0,0,0.4), 0 0 15px var(--color-blue);
+            transform: translateY(2px);
+            box-shadow: inset 0 0 14px rgba(5,217,232,0.25);
         }
 
         /* 隐藏的角色选择弹窗 */
         #roleSelectorOverlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); z-index: 100;
+            background: rgba(5,6,12,0.88); z-index: 100;
             justify-content: center; align-items: center; flex-direction: column;
+            backdrop-filter: blur(4px);
         }
         .role-box {
-            background: #1a1a24; padding: 25px; border: 4px solid var(--wood-light);
-            border-radius: 12px; width: 80%; max-width: 320px; text-align: center;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.8);
+            background: var(--panel); padding: 25px; border: 1px solid var(--line);
+            border-radius: 14px; width: 80%; max-width: 320px; text-align: center;
+            box-shadow: 0 0 24px rgba(5,217,232,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
         }
-        .role-box h3 { color: var(--color-yellow); margin-top: 0; font-size: 24px; }
+        .role-box h3 { color: var(--color-blue); margin-top: 0; font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 8px var(--color-blue); }
         .role-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
         .role-btn {
-            background: #333; border: 2px solid #555; color: #fff;
-            padding: 12px; border-radius: 6px; font-family: inherit; font-size: 20px; cursor: pointer;
-            box-shadow: 0 4px 0 #000;
+            background: rgba(5,217,232,0.08); border: 1px solid var(--line); color: var(--text-color);
+            padding: 12px; border-radius: 8px; font-family: inherit; font-size: 19px; letter-spacing: 2px; cursor: pointer;
+            box-shadow: inset 0 0 10px rgba(5,217,232,0.06);
         }
-        .role-btn:active { transform: translateY(4px); box-shadow: none; }
+        .role-btn:active { transform: translateY(2px); }
         .cancel-btn {
-            background: none; border: none; color: #888; font-family: inherit; font-size: 18px; cursor: pointer; text-decoration: underline;
+            background: none; border: none; color: var(--text-dim); font-family: inherit; font-size: 17px; cursor: pointer; text-decoration: underline;
         }
     </style>
 </head>
@@ -201,70 +230,112 @@
     <div class="game-grid">
         <!-- 1. 五子棋 (红) -->
         <div class="game-card card-red" onclick="selectGame(this, 'gomoku.html')">
-            <div class="card-inner">
-                <svg class="game-icon-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-                    <rect x="1" y="1" width="14" height="14" fill="#8b5a2b"/>
-                    <rect x="2" y="2" width="12" height="12" fill="#cda87b"/>
-                    <path d="M4 2v12 M8 2v12 M12 2v12 M2 4h12 M2 8h12 M2 12h12" stroke="#5c3a21" stroke-width="1"/>
-                    <rect x="4" y="4" width="2" height="2" fill="#000"/>
-                    <rect x="10" y="10" width="2" height="2" fill="#fff"/>
-                    <rect x="10" y="4" width="2" height="2" fill="#000"/>
+            <div class="ring-wrap">
+                <svg class="ring-hud" viewBox="0 0 100 100" fill="none">
+                    <g class="ring-outer">
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="120 169"/>
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="55 234" stroke-dashoffset="150"/>
+                    </g>
+                    <g class="ring-inner">
+                        <circle cx="50" cy="50" r="37" stroke-dasharray="80 152" stroke-dashoffset="60" opacity="0.8"/>
+                        <line class="tick" x1="50" y1="2" x2="50" y2="8"/>
+                        <line class="tick" x1="50" y1="92" x2="50" y2="98"/>
+                        <line class="tick" x1="2" y1="50" x2="8" y2="50"/>
+                        <line class="tick" x1="92" y1="50" x2="98" y2="50"/>
+                    </g>
                 </svg>
-                <div class="game-title">五子棋</div>
+                <svg class="game-icon-svg" viewBox="0 0 64 64" fill="none">
+                    <rect x="10" y="10" width="44" height="44" rx="6" stroke="#ff2a6d" stroke-width="2" fill="rgba(255,42,109,0.08)"/>
+                    <path d="M24 10v44 M40 10v44 M10 24h44 M10 40h44" stroke="rgba(255,42,109,0.35)" stroke-width="1"/>
+                    <circle cx="24" cy="24" r="4.5" fill="#05d9e8"/>
+                    <circle cx="40" cy="24" r="4.5" fill="#05d9e8" opacity="0.85"/>
+                    <circle cx="40" cy="40" r="4.5" fill="#ff2a6d"/>
+                </svg>
             </div>
+            <div class="game-title">五子棋</div>
         </div>
 
         <!-- 2. 抓娃娃 (黄) -->
         <div class="game-card card-yellow" onclick="selectGame(this, 'claw.html')">
-            <div class="card-inner">
-                <svg class="game-icon-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-                    <rect x="4" y="3" width="2" height="2" fill="#a06235"/>
-                    <rect x="10" y="3" width="2" height="2" fill="#a06235"/>
-                    <rect x="3" y="5" width="10" height="6" fill="#d28b4e"/>
-                    <rect x="4" y="6" width="8" height="4" fill="#e8b080"/>
-                    <rect x="5" y="6" width="1" height="2" fill="#000"/>
-                    <rect x="10" y="6" width="1" height="2" fill="#000"/>
-                    <rect x="7" y="8" width="2" height="1" fill="#000"/>
-                    <rect x="7" y="9" width="2" height="1" fill="#c06060"/>
-                    <rect x="4" y="11" width="8" height="3" fill="#d28b4e"/>
+            <div class="ring-wrap">
+                <svg class="ring-hud" viewBox="0 0 100 100" fill="none">
+                    <g class="ring-outer">
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="120 169"/>
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="55 234" stroke-dashoffset="150"/>
+                    </g>
+                    <g class="ring-inner">
+                        <circle cx="50" cy="50" r="37" stroke-dasharray="80 152" stroke-dashoffset="60" opacity="0.8"/>
+                        <line class="tick" x1="50" y1="2" x2="50" y2="8"/>
+                        <line class="tick" x1="50" y1="92" x2="50" y2="98"/>
+                        <line class="tick" x1="2" y1="50" x2="8" y2="50"/>
+                        <line class="tick" x1="92" y1="50" x2="98" y2="50"/>
+                    </g>
                 </svg>
-                <div class="game-title">抓娃娃</div>
+                <svg class="game-icon-svg" viewBox="0 0 64 64" fill="none">
+                    <rect x="12" y="14" width="40" height="38" rx="6" stroke="#f9f002" stroke-width="2" fill="rgba(249,240,2,0.07)"/>
+                    <line x1="32" y1="14" x2="32" y2="24" stroke="#f9f002" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M27 24 L32 30 L37 24" stroke="#f9f002" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="42" r="7" fill="rgba(249,240,2,0.22)" stroke="#f9f002" stroke-width="1.5"/>
+                    <circle cx="29.5" cy="41" r="1.3" fill="#f9f002"/>
+                    <circle cx="34.5" cy="41" r="1.3" fill="#f9f002"/>
+                    <path d="M29.5 45 Q32 47 34.5 45" stroke="#f9f002" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
             </div>
+            <div class="game-title">抓娃娃</div>
         </div>
 
         <!-- 3. 开盲盒 (蓝) -->
         <div class="game-card card-blue" onclick="selectGame(this, 'gacha.html')">
-            <div class="card-inner">
-                <svg class="game-icon-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-                    <rect x="3" y="6" width="10" height="8" fill="#ff2a6d"/>
-                    <rect x="3" y="6" width="10" height="1" fill="#d81b5b"/>
-                    <rect x="7" y="6" width="2" height="8" fill="#f9f002"/>
-                    <rect x="2" y="4" width="12" height="2" fill="#ff2a6d"/>
-                    <rect x="7" y="4" width="2" height="2" fill="#f9f002"/>
-                    <rect x="4" y="1" width="3" height="2" fill="#f9f002"/>
-                    <rect x="9" y="1" width="3" height="2" fill="#f9f002"/>
-                    <rect x="7" y="2" width="2" height="2" fill="#f9f002"/>
+            <div class="ring-wrap">
+                <svg class="ring-hud" viewBox="0 0 100 100" fill="none">
+                    <g class="ring-outer">
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="120 169"/>
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="55 234" stroke-dashoffset="150"/>
+                    </g>
+                    <g class="ring-inner">
+                        <circle cx="50" cy="50" r="37" stroke-dasharray="80 152" stroke-dashoffset="60" opacity="0.8"/>
+                        <line class="tick" x1="50" y1="2" x2="50" y2="8"/>
+                        <line class="tick" x1="50" y1="92" x2="50" y2="98"/>
+                        <line class="tick" x1="2" y1="50" x2="8" y2="50"/>
+                        <line class="tick" x1="92" y1="50" x2="98" y2="50"/>
+                    </g>
                 </svg>
-                <div class="game-title">开盲盒</div>
+                <svg class="game-icon-svg" viewBox="0 0 64 64" fill="none">
+                    <rect x="14" y="26" width="36" height="26" rx="4" stroke="#05d9e8" stroke-width="2" fill="rgba(5,217,232,0.08)"/>
+                    <rect x="11" y="19" width="42" height="9" rx="3" stroke="#05d9e8" stroke-width="2" fill="rgba(5,217,232,0.12)"/>
+                    <line x1="32" y1="19" x2="32" y2="52" stroke="#05d9e8" stroke-width="2" opacity="0.7"/>
+                    <ellipse cx="26" cy="19" rx="5" ry="3" stroke="#05d9e8" stroke-width="1.6" fill="none"/>
+                    <ellipse cx="38" cy="19" rx="5" ry="3" stroke="#05d9e8" stroke-width="1.6" fill="none"/>
+                    <circle cx="32" cy="19" r="2" fill="#05d9e8"/>
+                </svg>
             </div>
+            <div class="game-title">开盲盒</div>
         </div>
 
         <!-- 4. 解谜 (紫) -->
         <div class="game-card card-purple" onclick="selectGame(this, 'puzzle.html')">
-            <div class="card-inner">
-                <svg class="game-icon-svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-                    <rect x="3" y="3" width="7" height="7" fill="#e0f7fa"/>
-                    <rect x="4" y="4" width="2" height="1" fill="#fff"/>
-                    <rect x="4" y="5" width="1" height="2" fill="#fff"/>
-                    <rect x="3" y="2" width="7" height="1" fill="#607d8b"/>
-                    <rect x="3" y="10" width="7" height="1" fill="#607d8b"/>
-                    <rect x="2" y="3" width="1" height="7" fill="#607d8b"/>
-                    <rect x="10" y="3" width="1" height="7" fill="#607d8b"/>
-                    <rect x="10" y="10" width="2" height="2" fill="#8b5a2b"/>
-                    <rect x="12" y="12" width="2" height="2" fill="#8b5a2b"/>
+            <div class="ring-wrap">
+                <svg class="ring-hud" viewBox="0 0 100 100" fill="none">
+                    <g class="ring-outer">
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="120 169"/>
+                        <circle cx="50" cy="50" r="46" stroke-dasharray="55 234" stroke-dashoffset="150"/>
+                    </g>
+                    <g class="ring-inner">
+                        <circle cx="50" cy="50" r="37" stroke-dasharray="80 152" stroke-dashoffset="60" opacity="0.8"/>
+                        <line class="tick" x1="50" y1="2" x2="50" y2="8"/>
+                        <line class="tick" x1="50" y1="92" x2="50" y2="98"/>
+                        <line class="tick" x1="2" y1="50" x2="8" y2="50"/>
+                        <line class="tick" x1="92" y1="50" x2="98" y2="50"/>
+                    </g>
                 </svg>
-                <div class="game-title">解谜</div>
+                <svg class="game-icon-svg" viewBox="0 0 64 64" fill="none">
+                    <rect x="14" y="14" width="36" height="36" rx="8" stroke="#b967ff" stroke-width="2" fill="rgba(185,103,255,0.08)"/>
+                    <path d="M24 24a8 8 0 1112 7c-2.5 1.5-4 3-4 6" stroke="#b967ff" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="32" cy="43" r="1.8" fill="#b967ff"/>
+                    <path d="M18 10l2 2 M46 10l-2 2 M18 54l2-2 M46 54l-2-2" stroke="rgba(185,103,255,0.5)" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
             </div>
+            <div class="game-title">解谜</div>
         </div>
     </div>
 
@@ -284,6 +355,48 @@
 
     <script>
         let selectedUrl = '';
+
+        // 给每个圆环注入随机位置的横向失帧撕裂带（短横条错位、RGB 色偏，闪一帧即隐）
+        (function () {
+            const pts = [[111,60],[96,26],[61,11],[26,26],[11,60],[26,96],[61,111],[96,96]];
+            const cols = ['#ff2a6d', '#05d9e8', '#f9f002', '#ffffff', '#3b82f6', '#b967ff'];
+            const anims = ['framePopA', 'framePopB', 'framePopC'];
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            const ri = (a, b) => Math.floor(rnd(a, b));
+            document.querySelectorAll('.ring-wrap').forEach(w => {
+                const box = document.createElement('div');
+                box.className = 'glitch-bits';
+                const used = new Set();
+                const modCount = 3 + ri(0, 2); // 3~4 条撕裂带
+                for (let c = 0; c < modCount; c++) {
+                    let p, guard = 0;
+                    do { p = pts[ri(0, pts.length)]; guard++; }
+                    while (used.has(p) && guard < 20);
+                    used.add(p);
+                    const m = document.createElement('div');
+                    m.className = 'mosaic';
+                    m.style.left = (p[0] - 17) + 'px';
+                    m.style.top = (p[1] - 9) + 'px';
+                    m.style.setProperty('--anim', anims[ri(0, anims.length)]);
+                    m.style.setProperty('--delay', (Math.random() * 0.8) + 's');
+                    m.style.setProperty('--dur', (1.2 + Math.random() * 0.6) + 's');
+                    const segCount = 6 + ri(0, 4); // 同一块内多段撕裂横条
+                    for (let k = 0; k < segCount; k++) {
+                        const b = document.createElement('b');
+                        const col = cols[ri(0, cols.length)];
+                        b.style.width = (6 + ri(0, 24)) + 'px';  // 长短悬殊
+                        b.style.height = (2 + ri(0, 2)) + 'px';
+                        b.style.left = ri(0, 14) + 'px';          // 左右大幅错开
+                        b.style.top = (k * 2 + ri(0, 2)) + 'px';  // 上下不等距
+                        b.style.background = col;
+                        b.style.filter = 'drop-shadow(0 0 3px ' + col + ')'; // 同色辉光
+                        m.appendChild(b);
+                    }
+                    box.appendChild(m);
+                }
+                w.appendChild(box);
+            });
+        })();
 
         // 选中游戏卡片
         function selectGame(element, url) {

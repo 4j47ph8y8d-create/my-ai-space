@@ -7,12 +7,16 @@
     <link href="https://fonts.googleapis.com/css2?family=VT323&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #12101a;
-            --board-bg: #d2a679;
-            --board-line: #5c3a21;
+            --bg: #0a0a14;
+            --panel: rgba(14, 16, 28, 0.82);
+            --board-bg: #0d1020;
             --neon-pink: #ff2a6d;
             --neon-blue: #05d9e8;
-            --text: #e0e0e0;
+            --neon-purple: #a29bfe;
+            --neon-yellow: #f9f002;
+            --line: rgba(5, 217, 232, 0.35);
+            --text: #e8f6ff;
+            --text-dim: rgba(200, 230, 240, 0.55);
         }
         body {
             margin: 0; padding: 0;
@@ -20,74 +24,125 @@
             font-family: 'ZCOOL QingKe HuangYou', 'VT323', monospace;
             display: flex; flex-direction: column; height: 100vh;
             overflow: hidden; align-items: center;
-            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-            background-size: 20px 20px;
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(255,42,109,0.12), transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(5,217,232,0.12), transparent 45%),
+                linear-gradient(rgba(5,217,232,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(5,217,232,0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 22px 22px, 22px 22px;
         }
-        
+
         /* 顶部/底部聊天区域 */
         .chat-area {
-            width: 100%; display: flex; align-items: flex-start; padding: 10px 20px; box-sizing: border-box; gap: 15px;
+            width: 100%; display: flex; align-items: flex-start; padding: 12px 20px; box-sizing: border-box; gap: 15px;
             height: 100px; position: relative;
         }
         .chat-area.bottom {
             align-items: flex-end; margin-bottom: 20px; margin-top: auto;
         }
-        
+
         /* 头像框 */
         .avatar-box {
             width: 60px; height: 60px;
-            background: #000; border: 4px solid var(--board-line); border-radius: 8px;
-            box-shadow: inset 0 0 10px #000, 0 4px 0 rgba(0,0,0,0.5);
+            background: #05070f; border: 2px solid var(--neon-blue); border-radius: 10px;
+            box-shadow: 0 0 12px rgba(5,217,232,0.5), inset 0 0 10px rgba(0,0,0,0.8);
             display: flex; justify-content: center; align-items: center; overflow: hidden;
             flex-shrink: 0;
         }
+        .chat-area.bottom .avatar-box { border-color: var(--neon-pink); box-shadow: 0 0 12px rgba(255,42,109,0.5), inset 0 0 10px rgba(0,0,0,0.8); }
         .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-        
+
         /* 气泡 */
         .bubble {
-            background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.2);
-            padding: 10px 15px; border-radius: 12px; font-size: 18px; line-height: 1.4;
+            background: var(--panel); border: 1px solid var(--line);
+            padding: 11px 16px; border-radius: 10px; font-size: 17px; line-height: 1.45;
             max-width: 70%; min-height: 40px; position: relative;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
             cursor: pointer;
-            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            box-shadow: 0 0 14px rgba(5,217,232,0.12), inset 0 0 18px rgba(5,217,232,0.05);
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
         }
-        .bubble:active { transform: translateY(2px); box-shadow: none; }
-        
+        .bubble:active { transform: translateY(2px); }
+        .chat-area.bottom .bubble { border-color: rgba(255,42,109,0.45); box-shadow: 0 0 14px rgba(255,42,109,0.14), inset 0 0 18px rgba(255,42,109,0.05); }
+
         /* 气泡小尾巴 */
         .bubble.ai-bubble::before {
-            content: ''; position: absolute; left: -8px; top: 15px;
-            border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 8px solid rgba(255,255,255,0.2);
+            content: ''; position: absolute; left: -7px; top: 15px;
+            border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 7px solid var(--line);
         }
         .bubble.my-bubble::after {
-            content: ''; position: absolute; right: -8px; bottom: 15px;
-            border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid rgba(255,255,255,0.2);
+            content: ''; position: absolute; right: -7px; bottom: 15px;
+            border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 7px solid rgba(255,42,109,0.45);
         }
-        
+
         .chat-area.bottom { flex-direction: row-reverse; }
 
         /* 棋盘控制按钮 */
         .controls {
-            display: flex; gap: 15px; margin: 5px 0 10px 0;
+            display: flex; gap: 15px; margin: 6px 0 12px 0;
         }
         .ctrl-btn {
-            background: #333; border: 2px solid #555; color: #fff; padding: 5px 15px;
-            border-radius: 4px; font-family: inherit; font-size: 16px; cursor: pointer;
-            box-shadow: 0 3px 0 #000;
+            background: rgba(5,217,232,0.08); border: 1px solid var(--neon-blue); color: var(--neon-blue);
+            padding: 7px 18px; border-radius: 6px; font-family: inherit; font-size: 16px; letter-spacing: 2px; cursor: pointer;
+            text-shadow: 0 0 8px rgba(5,217,232,0.6);
+            box-shadow: 0 0 10px rgba(5,217,232,0.25), inset 0 0 10px rgba(5,217,232,0.08);
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
         }
-        .ctrl-btn:active { transform: translateY(3px); box-shadow: none; }
+        .ctrl-btn:active { transform: translateY(2px); box-shadow: inset 0 0 10px rgba(5,217,232,0.2); }
+        .ctrl-btn.danger {
+            background: rgba(255,42,109,0.08); border-color: var(--neon-pink); color: var(--neon-pink);
+            text-shadow: 0 0 8px rgba(255,42,109,0.6);
+            box-shadow: 0 0 10px rgba(255,42,109,0.25), inset 0 0 10px rgba(255,42,109,0.08);
+        }
+        .ctrl-btn.danger:active { box-shadow: inset 0 0 10px rgba(255,42,109,0.2); }
 
-        /* 棋盘 */
+        /* 胜利弹窗：磨砂赛博霓虹 */
+        .win-overlay {
+            position: fixed; inset: 0; z-index: 50;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(8, 10, 20, 0.45);
+        }
+        .win-card {
+            padding: 30px 44px; text-align: center;
+            background: rgba(14, 16, 28, 0.55);
+            border: 1px solid var(--neon-blue); border-radius: 16px;
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 0 30px rgba(5,217,232,0.35), inset 0 0 24px rgba(5,217,232,0.08);
+            clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 calc(100% - 14px), 0 14px);
+            animation: winPop 0.35s ease-out;
+        }
+        @keyframes winPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .win-title {
+            font-size: 32px; letter-spacing: 5px; font-weight: bold;
+            text-shadow: 0 0 14px currentColor;
+        }
+        .win-sub { margin-top: 12px; font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+
+        /* 棋盘 HUD 外框 */
         .board-container {
             display: flex; justify-content: center; align-items: center;
+            position: relative; padding: 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 0 24px rgba(5,217,232,0.18), inset 0 0 24px rgba(0,0,0,0.5);
         }
+        .board-container::before, .board-container::after {
+            content: ''; position: absolute; width: 18px; height: 18px; border: 2px solid var(--neon-blue);
+        }
+        .board-container::before { top: -1px; left: -1px; border-right: none; border-bottom: none; border-top-left-radius: 12px; }
+        .board-container::after { bottom: -1px; right: -1px; border-left: none; border-top: none; border-bottom-right-radius: 12px; }
         #boardCanvas {
             background-color: var(--board-bg);
-            border: 8px solid var(--board-line);
-            image-rendering: pixelated;
-            width: 90vw; max-width: 380px; aspect-ratio: 1/1;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(5,217,232,0.3);
+            image-rendering: auto;
+            width: 90vw; max-width: 360px; aspect-ratio: 1/1;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
             touch-action: none;
+            border-radius: 6px;
         }
 
         /* 隐藏的输入框 */
@@ -100,8 +155,7 @@
     <!-- 顶部 AI 聊天区 -->
     <div class="chat-area top">
         <div class="avatar-box">
-            <!-- 暂时用黑底，后续换成高精角色头像 -->
-            <img src="assets/avatar/body_male.png" style="filter: brightness(0.2);">
+            <img id="aiAvatar" src="assets/avatar/body_male.png" style="filter: brightness(0.2);">
         </div>
         <div class="bubble ai-bubble" id="aiText">
             来吧，让我看看你的棋艺。
@@ -112,6 +166,7 @@
     <div class="controls">
         <button class="ctrl-btn" onclick="initGame()">重新开始</button>
         <button class="ctrl-btn" onclick="undoMove()">悔棋</button>
+        <button class="ctrl-btn danger" onclick="exitGame()">返回大厅</button>
     </div>
     <div class="board-container">
         <canvas id="boardCanvas" width="450" height="450"></canvas>
@@ -121,7 +176,7 @@
     <div class="chat-area bottom">
         <div class="avatar-box">
             <!-- 你自己的头像 -->
-            <img src="assets/avatar/body_female.png" onerror="this.src='assets/avatar/body_male.png'">
+            <img id="myAvatar" src="assets/avatar/body_female.png" onerror="this.src='assets/avatar/body_male.png'">
         </div>
         <div class="bubble my-bubble" id="myText" onclick="openChatInput()">
             点击这里，边下边聊...
@@ -131,11 +186,34 @@
     <!-- 唤起系统键盘的隐形输入框 -->
     <input type="text" id="chatInput" placeholder="输入你想说的话..." onkeydown="handleChatEnter(event)">
 
+    <!-- 胜利提示弹窗 -->
+    <div id="winOverlay" class="win-overlay" style="display:none;">
+        <div class="win-card">
+            <div class="win-title" id="winTitle">你赢了！</div>
+            <div class="win-sub">点击任意处再来一局</div>
+        </div>
+    </div>
+
     <script>
         // ==================== 基础配置 ====================
         const urlParams = new URLSearchParams(window.location.search);
-        const roleName = urlParams.get('roleName') || '秦彻';
-        
+        const roleId = urlParams.get('roleId') || '';
+        let roleName = urlParams.get('roleName') || '秦彻';
+
+        // 从主应用存档读取角色人设/头像与全局配置
+        let roleData = null;
+        let configData = {};
+        try {
+            const raw = localStorage.getItem('ds_multirole_v2');
+            if (raw) {
+                const data = JSON.parse(raw);
+                configData = data.config || {};
+                const roles = data.roles || [];
+                roleData = roles.find(r => r.id === roleId) || roles.find(r => r.name === roleName) || null;
+                if (roleData && roleData.name) roleName = roleData.name;
+            }
+        } catch(e) {}
+
         const canvas = document.getElementById('boardCanvas');
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
@@ -150,6 +228,11 @@
         // 历史记录用于悔棋
         let history = []; 
 
+        // 退出返回游乐园大厅
+        function exitGame() {
+            location.href = 'playground.html';
+        }
+
         // ==================== 棋盘逻辑 ====================
         function initGame() {
             boardData = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(0));
@@ -157,21 +240,54 @@
             gameOver = false;
             isAIThinking = false;
             history = [];
+            const ov = document.getElementById('winOverlay');
+            if (ov) ov.style.display = 'none';
             drawBoard();
             setAIText(`“来吧，让我看看你的棋艺。”`);
         }
 
+        // 胜利弹窗：winner 1=玩家，2=AI
+        function showWinDialog(winner) {
+            const ov = document.getElementById('winOverlay');
+            const title = document.getElementById('winTitle');
+            if (winner === 1) {
+                title.textContent = '你赢了！';
+                title.style.color = 'var(--neon-pink)';
+            } else {
+                title.textContent = 'Ta赢了';
+                title.style.color = 'var(--neon-blue)';
+            }
+            ov.style.display = 'flex';
+        }
+        document.getElementById('winOverlay').addEventListener('click', function() {
+            this.style.display = 'none';
+            initGame();
+        });
+
         function drawBoard() {
-            ctx.fillStyle = '#d2a679';
+            var bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bg.addColorStop(0, '#0d1020');
+            bg.addColorStop(1, '#080a14');
+            ctx.fillStyle = bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = '#8b5a2b';
-            ctx.lineWidth = 2;
-            
+
+            ctx.strokeStyle = 'rgba(5,217,232,0.28)';
+            ctx.lineWidth = 1;
             for (let i = 0; i < BOARD_SIZE; i++) {
                 ctx.beginPath(); ctx.moveTo(CELL_SIZE / 2, i * CELL_SIZE + CELL_SIZE / 2); ctx.lineTo(canvas.width - CELL_SIZE / 2, i * CELL_SIZE + CELL_SIZE / 2); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(i * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 2); ctx.lineTo(i * CELL_SIZE + CELL_SIZE / 2, canvas.height - CELL_SIZE / 2); ctx.stroke();
             }
-            drawPieces();
+            // 星位发光点
+            var stars = [[3,3],[3,11],[11,3],[11,11],[7,7]];
+            ctx.save();
+            ctx.fillStyle = 'rgba(5,217,232,0.9)';
+            ctx.shadowColor = '#05d9e8'; ctx.shadowBlur = 6;
+            stars.forEach(function(s) {
+                ctx.beginPath();
+                ctx.arc(s[1] * CELL_SIZE + CELL_SIZE / 2, s[0] * CELL_SIZE + CELL_SIZE / 2, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
         }
 
         function drawPieces() {
@@ -187,16 +303,51 @@
             const x = c * CELL_SIZE + CELL_SIZE / 2;
             const y = r * CELL_SIZE + CELL_SIZE / 2;
             const radius = CELL_SIZE * 0.4;
+            // 我方(player1)=粉色头像框色，AI(player2)=蓝色头像框色
+            const main = player === 1 ? '#ff2a6d' : '#05d9e8';
+            const dark = player === 1 ? '#7a0f33' : '#026d78';
 
-            ctx.fillStyle = 'rgba(0,0,0,0.3)';
-            ctx.beginPath(); ctx.arc(x + 2, y + 2, radius, 0, Math.PI * 2); ctx.fill();
+            // 底部投影
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath(); ctx.arc(x + 2, y + 3, radius, 0, Math.PI * 2); ctx.fill();
 
-            if (player === 1) {
-                ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#555'; ctx.fillRect(x - 4, y - 4, 3, 3);
-            } else {
-                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ccc'; ctx.fillRect(x - 4, y - 4, 3, 3);
+            // 霓虹发光珠（径向渐变）
+            ctx.save();
+            ctx.shadowColor = main;
+            ctx.shadowBlur = 14;
+            const rg = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.35, radius * 0.1, x, y, radius);
+            rg.addColorStop(0, '#ffffff');
+            rg.addColorStop(0.28, main);
+            rg.addColorStop(1, dark);
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // 内圈描边
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(x, y, radius - 1, 0, Math.PI * 2); ctx.stroke();
+
+            // 最后一手高亮：呼吸脉冲光环
+            const last = history[history.length - 1];
+            if (last && last.r === r && last.c === c) {
+                const t = performance.now() / 1000;
+                const pulse = (Math.sin(t * 4) + 1) / 2; // 0~1 呼吸节奏
+                ctx.save();
+                // 外层扩散光环：随呼吸放大、变淡
+                ctx.globalAlpha = 0.22 + 0.3 * pulse;
+                ctx.strokeStyle = main;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(x, y, radius + 6 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
+                // 紧贴棋子的高亮细环：随呼吸变亮
+                ctx.globalAlpha = 0.55 + 0.45 * pulse;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(x, y, radius + 2.5, 0, Math.PI * 2); ctx.stroke();
+                // 光晕呼吸
+                ctx.shadowColor = main;
+                ctx.shadowBlur = 10 + pulse * 12;
+                ctx.restore();
             }
         }
 
@@ -218,6 +369,7 @@
                 
                 if (checkWin(r, c, 1)) {
                     gameOver = true;
+                    showWinDialog(1);
                     callRealAI(`玩家赢了五子棋，对玩家说一句符合性格的话，或者不服输的话。`);
                     return;
                 }
@@ -231,34 +383,44 @@
             }
         });
 
-        // 简单 AI
+        // 简单 AI（轻度放水，玩家有机会赢）
+        const DRAIN_RATE = 0.15; // 放水概率：偶尔不抢第一优解
         function makeAIMove() {
             if (gameOver) return;
-            let bestScore = -1;
-            let bestMove = { r: 7, c: 7 };
-
+            const cells = [];
             for (let r = 0; r < BOARD_SIZE; r++) {
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     if (boardData[r][c] === 0) {
                         let score = evaluatePosition(r, c, 2) * 1.2 + evaluatePosition(r, c, 1);
-                        if (score > bestScore) { bestScore = score; bestMove = { r, c }; }
+                        cells.push({ r, c, score });
                     }
                 }
             }
+            if (cells.length === 0) return;
+            cells.sort((a, b) => b.score - a.score);
 
-            boardData[bestMove.r][bestMove.c] = 2;
-            history.push({r: bestMove.r, c: bestMove.c, player: 2});
+            let chosen = cells[0];
+            // 轻度放水：从前几名好点里随机挑一个，只是偶尔不选最优，不走废子
+            if (cells.length > 4 && Math.random() < DRAIN_RATE) {
+                const topN = Math.min(4, cells.length);
+                const pool = cells.slice(0, topN);
+                chosen = pool[Math.floor(Math.random() * pool.length)];
+            }
+
+            boardData[chosen.r][chosen.c] = 2;
+            history.push({r: chosen.r, c: chosen.c, player: 2});
             drawPieces();
             isPlayerTurn = true;
 
-            if (checkWin(bestMove.r, bestMove.c, 2)) {
+            if (checkWin(chosen.r, chosen.c, 2)) {
                 gameOver = true;
+                showWinDialog(2);
                 callRealAI(`AI赢了五子棋，对玩家说一句符合性格的嘲讽或者宠溺的话。`);
                 return;
             }
-            
-            // 随机触发聊天
-            if(Math.random() > 0.6) {
+
+            // 随机触发聊天（低概率，省 token）
+            if(Math.random() > 0.85) {
                 callRealAI("你正在和玩家下五子棋，随便说一句符合你性格的话，可以是催促、调侃或者情话。");
             }
         }
@@ -356,19 +518,20 @@
 
         // 调用真实大模型
         async function callRealAI(situation) {
-            let apiKey = '';
+            const c = configData || {};
+            let apiKey = c.apiKey || '';
             let endpoint = 'https://api.deepseek.com/v1/chat/completions';
-            
-            try {
-                const raw = localStorage.getItem('ds_multiRole_v2');
-                if (raw) {
-                    const c = JSON.parse(raw).config || {};
-                    apiKey = c.apiKey;
-                    if(c.accessMode === 'relay' && c.relayEndpoint) {
-                         endpoint = c.relayEndpoint.replace(/\/+$/, '') + '/chat/completions';
-                    }
-                }
-            } catch(e) {}
+            let model = c.model || 'deepseek-chat';
+            let maxTokens = 200;
+            let thinkMode = 'auto';
+
+            if (c.accessMode === 'relay') {
+                if (c.relayEndpoint) endpoint = c.relayEndpoint.replace(/\/+$/, '') + '/chat/completions';
+                if (c.relayApiKey) apiKey = c.relayApiKey;
+                if (c.relayModel) model = c.relayModel;
+                maxTokens = c.relayMaxTokens || 600;
+                thinkMode = c.relayThink || 'auto';
+            }
 
             if (!apiKey) {
                 setAIText(`（没配 API Key，我没法说话啦）`);
@@ -376,33 +539,67 @@
             }
 
             setAIText('（思考中...）');
-            
-            const prompt = `你扮演"${roleName}"，正在陪我玩五子棋。${situation} 请用非常简短（20字以内）、符合你性格的一句话回应，不要加任何旁白。`;
+
+            // 人格锚点：把主应用里该角色的人设/背景/说话风格注入 system
+            let systemContent = `你在扮演「${roleName}」，正在陪玩家下五子棋。你不是 AI 助手，全程以${roleName}的身份说话，不要跳出角色。`;
+            if (roleData) {
+                systemContent += `\n【人格锚点】你是谁：${roleData.persona || '一个真实的人'}；经历：${roleData.background || '过着普通但温暖的生活'}；说话方式：${roleData.style || '像真人聊天一样自然'}${roleData.extra ? ('；其他细节：' + roleData.extra) : ''}。`;
+            }
+            systemContent += `\n要求：非常简短（20字以内），符合你的性格，不要加旁白。`;
+
+            const body = {
+                model: model,
+                messages: [
+                    { role: 'system', content: systemContent },
+                    { role: 'user', content: situation }
+                ],
+                max_tokens: maxTokens,
+                temperature: 0.8
+            };
+            // 下棋聊天是短回复，直接关闭思考，避免思考链占满额度、正文为空（不支持关闭的模型会忽略此参数）
+            body.thinking = { type: 'disabled' };
 
             try {
                 const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-                    body: JSON.stringify({
-                        model: 'deepseek-chat',
-                        messages: [{ role: 'user', content: prompt }],
-                        max_tokens: 50,
-                        temperature: 0.8
-                    })
+                    body: JSON.stringify(body)
                 });
-                const data = await res.json();
-                if (data.choices && data.choices[0]) {
-                    setAIText(data.choices[0].message.content.trim());
-                } else {
-                    setAIText('（他在发呆）');
+                if (!res.ok) {
+                    const errTxt = await res.text();
+                    console.error('[gomoku AI] HTTP', res.status, errTxt);
+                    setAIText(`（说话卡了：${res.status}）`);
+                    return;
                 }
+                const data = await res.json();
+                const msgObj = data.choices && data.choices[0] && data.choices[0].message;
+                const reply = (msgObj && msgObj.content) || '';
+                // 注意：不读取 reasoning_content（思考链），那是模型的思考/指令复述，不能当回复展示
+                if (!String(reply || '').trim()) {
+                    setAIText('（他在发呆）');
+                    return;
+                }
+                setAIText(reply.trim());
             } catch (err) {
+                console.error('[gomoku AI]', err);
                 setAIText('（网络断开了）');
             }
         }
 
+        // 按存档填充双方头像
+        (function fillAvatars() {
+            const ai = document.getElementById('aiAvatar');
+            const me = document.getElementById('myAvatar');
+            if (roleData && roleData.avatar) { ai.src = roleData.avatar; ai.style.filter = 'none'; }
+            if (configData.userAvatar) { me.src = configData.userAvatar; }
+        })();
+
         // 启动
         initGame();
+        (function animate() {
+            drawPieces();
+            requestAnimationFrame(animate);
+        })();
     </script>
 </body>
 </html>
