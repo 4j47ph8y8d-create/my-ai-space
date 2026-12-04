@@ -2124,6 +2124,16 @@ function checkPasswordInput() {
     } else {
         var dots = document.getElementById('passwordDots');
         dots.classList.add('password-error');
+        try {
+            var _fk = 'pwd_fail_' + currentRoleId;
+            var _fo = {};
+            try { _fo = JSON.parse(localStorage.getItem(_fk) || '{}') || {}; } catch (e1) { _fo = {}; }
+            _fo.n = (Number(_fo.n) || 0) + 1;
+            _fo.t = Date.now();
+            localStorage.setItem(_fk, JSON.stringify(_fo));
+        } catch (e2) {}
+        var _lh = document.getElementById('lockHint');
+        if (_lh) { _lh.textContent = '密码不对'; setTimeout(function() { if (_lh) _lh.textContent = '请输入密码解锁'; }, 1600); }
         setTimeout(function() { dots.classList.remove('password-error'); currentPassword = ''; updatePasswordDots(); }, 400);
     }
 }
@@ -2352,6 +2362,13 @@ function renderMemo() {
 
 // ===== 获取用户昵称（AI 对用户的称呼） =====
 async function getUserNickname(role, pd) {
+    // 主应用里 AI 给自己手机设的备注优先
+    try {
+        if (role && role.userAlias && String(role.userAlias).trim()) {
+            if (pd.userNickname !== role.userAlias) { pd.userNickname = String(role.userAlias).trim(); savePhoneData(role.id, pd); }
+            return pd.userNickname;
+        }
+    } catch (e) {}
     // 1. 缓存优先
     if (pd.userNickname && pd.userNickname.trim()) return pd.userNickname;
 

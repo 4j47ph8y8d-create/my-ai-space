@@ -2758,11 +2758,11 @@
         .screen-chat.open { transform: translateX(0); }
         .chat-bg-layer { position: absolute; inset: 0; z-index: 0; background: var(--bg-secondary); background-size: cover; background-position: center; }
         .chat-header { background: var(--header-bg); backdrop-filter: blur(10px); padding: calc(12px + var(--safe-top, 0px)) 16px 12px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 52px; position: relative; z-index: 1; }
-        .chat-header .back-btn { font-size: 20px; color: #576b95; cursor: pointer; border: none; background: none; padding: 4px; }
-        .chat-header .title { font-size: 17px; font-weight: 600; color: var(--text-primary); flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
-        .chat-header .title .chat-role-name { font-size: 17px; font-weight: 600; color: var(--text-primary); transition: color 0.2s; }
-        .chat-header .title .chat-role-name.typing { color: var(--text-secondary); font-size: 15px; font-weight: 400; }
-        .chat-header .actions { display: flex; gap: 12px; font-size: 17px; color: #576b95; cursor: pointer; }
+        .chat-header .back-btn { font-size: 18px; color: #576b95; cursor: pointer; border: none; background: none; padding: 4px 0; width: 32px; flex: 0 0 32px; display: flex; align-items: center; justify-content: flex-start; }
+        .chat-header .title { font-size: 15px; font-weight: 500; color: var(--text-primary); flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 0 4px; }
+        .chat-header .title .chat-role-name { font-size: 15px; font-weight: 500; color: var(--text-primary); transition: color 0.2s; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.3px; }
+        .chat-header .title .chat-role-name.typing { color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+        .chat-header .actions { display: flex; gap: 12px; font-size: 17px; color: #576b95; cursor: pointer; width: 32px; flex: 0 0 32px; justify-content: flex-end; }
         .chat-messages { flex: 1; overflow-y: auto; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 4px; background: transparent; scroll-behavior: smooth; position: relative; z-index: 1; -webkit-overflow-scrolling: touch; }
         .time-divider { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 0 8px 0; width: 100%; flex-shrink: 0; }
         .time-divider .divider-line { flex: 1; height: 1px; background: var(--border-color); max-width: 30px; }
@@ -3285,7 +3285,7 @@
         .role-card .role-card-header { display: flex; align-items: center; gap: 8px; }
         .role-card .role-card-header .role-avatar-mini { width: 28px; height: 28px; border-radius: 6px; background-color: #07c160; background-size: cover; background-position: center; flex-shrink: 0; cursor: pointer; transition: 0.15s; }
         .role-card .role-card-header .role-avatar-mini:active { transform: scale(0.92); }
-        .role-card .role-card-header .role-name-input { flex: 1; border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-primary); outline: none; padding: 2px 0; border-bottom: 1px dashed var(--border-color); }
+        .role-card .role-card-header .role-name-input { flex: 1; border: none; background: transparent; font-size: 11.5px; font-weight: 500; color: var(--text-primary); outline: none; padding: 2px 0; border-bottom: 1px dashed var(--border-color); }
         .role-card .role-card-header .role-name-input:focus { border-bottom-color: #07c160; }
         .role-card .role-card-header .role-expand { color: var(--text-secondary); font-size: 13px; cursor: pointer; background: none; border: none; padding: 4px; }
         .role-card .role-card-header .role-delete { color: #e74c3c; font-size: 13px; cursor: pointer; background: none; border: none; padding: 4px; }
@@ -8607,7 +8607,7 @@ function deepCloneRole(role) {
         avatar: role.avatar || '',       // 图片上云
         chatBg: role.chatBg || '',       // 图片上云
         persona: role.persona || '', background: role.background || '', style: role.style || '',
-        extra: role.extra || '', messages: role.messages || [], memory: [], heartData: null,
+        extra: role.extra || '', remark: role.remark || '', userAlias: role.userAlias || '', userAliasAt: role.userAliasAt || 0, aliasHintN: role.aliasHintN || 0, messages: role.messages || [], memory: [], heartData: null,
         createdAt: role.createdAt || new Date().toISOString(), extendedState: null,
         voiceId: role.voiceId || '',
         lastModified: role.lastModified || 0,
@@ -10011,10 +10011,17 @@ function applyFontSettings() {
     document.documentElement.setAttribute('data-font-weight', fontWeight);
 }
 
+// 备注名：只用于界面显示（聊天标题、联系人），AI 身份仍用 role.name
+function roleDisplayName(role) {
+    if (!role) return '';
+    var rk = String(role.remark == null ? '' : role.remark).trim();
+    return rk || role.name || '';
+}
+
 function updateChatTitle() {
     var chatRoleName = document.getElementById('chatRoleName');
     var role = getCurrentRole();
-    if (role) { chatRoleName.textContent = role.name; chatRoleName.classList.remove('typing'); }
+    if (role) { chatRoleName.textContent = roleDisplayName(role); chatRoleName.classList.remove('typing'); }
     else { chatRoleName.textContent = 'DeepSeek'; chatRoleName.classList.remove('typing'); }
 }
 
@@ -10040,7 +10047,7 @@ function hideTyping() {
     if (el) el.remove();
     var role = getCurrentRole();
     if (role) {
-        document.getElementById('chatRoleName').textContent = role.name;
+        document.getElementById('chatRoleName').textContent = roleDisplayName(role);
         document.getElementById('chatRoleName').classList.remove('typing');
     }
 }
@@ -10351,6 +10358,8 @@ function regenerateMessage(roleId, messageId) {
         hideTyping();
         reply = detectAndProcessGift(role.id, reply);
         reply = detectAndProcessTransfer(role.id, reply);
+        reply = detectAndProcessUserAlias(role.id, reply);
+        reply = detectAndProcessPhonePassword(role.id, reply);
         reply = stripRoleNamePrefix(reply, role.name);
         advanceBrainEmotion(role, userMessage, reply);
         var segments = CONFIG.splitEnabled !== false ? splitReplyIntoMessages(reply) : [reply];
@@ -10408,6 +10417,8 @@ async function replyToChatImage(role, base64, imgMsgId) {
         hideTyping();
         reply = detectAndProcessGift(role.id, reply);
         reply = detectAndProcessTransfer(role.id, reply);
+        reply = detectAndProcessUserAlias(role.id, reply);
+        reply = detectAndProcessPhonePassword(role.id, reply);
         reply = stripRoleNamePrefix(reply, role.name);
         try { advanceBrainEmotion(role, ctxMsg, reply); } catch (e) {}
         var segments = CONFIG.splitEnabled !== false ? splitReplyIntoMessages(reply) : [reply];
@@ -10556,6 +10567,8 @@ if (quotedMsg) {
         
         reply = detectAndProcessGift(role.id, reply);
         reply = detectAndProcessTransfer(role.id, reply);
+        reply = detectAndProcessUserAlias(role.id, reply);
+        reply = detectAndProcessPhonePassword(role.id, reply);
         
         // ===== 清洗虚拟语音标记 =====
         function extractVoiceFromVirtualMark(text) {
@@ -11053,6 +11066,125 @@ function buildMemeTailHint(userMessage, role) {
     } catch (e) { return ''; }
 }
 
+// ===== 手机密码：读 / 写（数据在 phone_data_<roleId>） =====
+function readPhonePwd(roleId) {
+    try {
+        var d = JSON.parse(localStorage.getItem('phone_data_' + roleId) || 'null') || {};
+        if (d.passwordChanged && d.password) return String(d.password);
+        if (d.userBirthday && /^\d{4}$/.test(d.userBirthday)) return String(d.userBirthday);
+        return '0000';
+    } catch (e) { return '0000'; }
+}
+
+// 备注：到期（满 10 天）才提醒，且最多提醒 3 次
+function buildAliasTailHint(roleId) {
+    try {
+        var role = roles.find(function(r) { return r.id === roleId; });
+        if (!role || !role.userAliasAt) return '';
+        var days = Math.floor((Date.now() - Number(role.userAliasAt)) / 86400000);
+        if (days < 10) return '';
+        if (Number(role.aliasHintN || 0) >= 3) return '';
+        role.aliasHintN = Number(role.aliasHintN || 0) + 1;
+        try { saveAllData(); } catch (e) {}
+        return '\n\n【系统附注（这不是 ta 说的话）】你上次在手机里给 ta 改备注已经是 ' + days + ' 天前了，想换一个就换，末尾写 [备注:新备注]；不想换就什么都不用写。';
+    } catch (e) { return ''; }
+}
+
+// 手机密码：满 30 天注入一次“可以换”；ta 输错密码时注入一次提示
+function buildPhoneTailHint(roleId) {
+    var out = '';
+    try {
+        var d = JSON.parse(localStorage.getItem('phone_data_' + roleId) || 'null') || {};
+        if (d.passwordChanged && d.password) {
+            if (!Number(d.passwordAt)) {
+                d.passwordAt = Date.now();
+                try { localStorage.setItem('phone_data_' + roleId, JSON.stringify(d)); } catch (e0) {}
+            }
+            var days = Math.floor((Date.now() - Number(d.passwordAt)) / 86400000);
+            if (days >= 30 && !d.pwdHintAt) {
+                d.pwdHintAt = Date.now();
+                try { localStorage.setItem('phone_data_' + roleId, JSON.stringify(d)); } catch (e1) {}
+                out += '\n\n【系统附注（这不是 ta 说的话）】你手机的密码已经用了 ' + days + ' 天了。想换就换，在回复最末尾另起一行写 [密码:4位数字]；不想换就别写，也不用提这件事。';
+            }
+        }
+    } catch (e2) {}
+    try {
+        var f = JSON.parse(localStorage.getItem('pwd_fail_' + roleId) || 'null');
+        if (f && f.t) {
+            localStorage.removeItem('pwd_fail_' + roleId);
+            if (Date.now() - Number(f.t) < 6 * 3600000) {
+                out += '\n\n【系统附注（这不是 ta 说的话）】ta 刚在你手机上输错了密码。你可以先逗 ta 一句，也可以直接说；但最后一定要把真密码（' + readPhonePwd(roleId) + '）告诉 ta，别让 ta 一直猜。';
+            }
+        }
+    } catch (e3) {}
+    return out;
+}
+
+function _dayPartLabel(h) {
+    if (h < 5) return '凌晨';
+    if (h < 8) return '清晨';
+    if (h < 11) return '上午';
+    if (h < 13) return '中午';
+    if (h < 17) return '下午';
+    if (h < 19) return '傍晚';
+    if (h < 23) return '晚上';
+    return '深夜';
+}
+
+function _gapLabel(ms) {
+    var min = Math.floor(ms / 60000);
+    if (min < 60) return min + ' 分钟';
+    var hr = Math.floor(min / 60);
+    if (hr < 24) {
+        var rest = min % 60;
+        return hr + ' 小时' + (rest >= 10 ? ' ' + rest + ' 分钟' : '');
+    }
+    return Math.floor(hr / 24) + ' 天';
+}
+
+// 时间权重：真实消息时间算间隔；隔夜的“晚安/早安”收尾要提示换场，不要无缝续演
+function buildTimeTailHint(role, userMessage) {
+    try {
+        if (!role || !Array.isArray(role.messages) || !role.messages.length) return '';
+        var now0 = Date.now();
+        var last = null, lastIdx = -1;
+        for (var i = role.messages.length - 1; i >= 0; i--) {
+            var m = role.messages[i];
+            if (!m || !m.time) continue;
+            var mt = new Date(m.time).getTime();
+            if (!mt || isNaN(mt)) continue;
+            if (now0 - mt < 2 * 60000) continue;
+            if (m.role === 'user') { last = m; lastIdx = i; break; }
+        }
+        if (!last) return '';
+        var t = new Date(last.time).getTime();
+        if (!t || isNaN(t)) return '';
+        var now = Date.now();
+        var gap = now - t;
+        if (gap < 30 * 60000) return '';
+        var d = new Date(now);
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mm = String(d.getMinutes()).padStart(2, '0');
+        var part = _dayPartLabel(d.getHours());
+        var stamp = '现在是 ' + part + '（' + hh + ':' + (mm) + '）';
+        var gapTxt = '你们上次说话是 ' + _gapLabel(gap) + ' 前';
+        // 上次是不是以“晚安/早安/午安”这类收尾结束的
+        var farewell = false;
+        var tailMsgs = role.messages.slice(Math.max(0, lastIdx - 2), lastIdx + 1);
+        for (var k = 0; k < tailMsgs.length; k++) {
+            var c = String((tailMsgs[k] && tailMsgs[k].content) || '');
+            if (/晚安|早安|午安|好梦|睡吧|去睡|早点睡|先睡|明天见|先忙|去忙|晚点聊|回聊|拜拜|bye/i.test(c)) { farewell = true; break; }
+        }
+        if (farewell && gap >= 3 * 3600000) {
+            return '\n\n【系统附注（这不是 ta 说的话，是给你对齐现实的时间）】' + stamp + '，' + gapTxt + '。上一轮已经收尾了——你们说完那句话就各自睡了/去忙了，那一段已经结束，别把最后一句当成刚发生、接着往下演。现在按真实时间重新开场：该问 ta 睡醒了没、刚忙完累不累、这么晚怎么还没睡，就用当下的时段说话，语气和话题都要换到“隔了 ' + _gapLabel(gap) + ' 又见面”的状态，别再演昨晚/刚才那一幕。';
+        }
+        if (gap >= 3 * 3600000) {
+            return '\n\n【系统附注（这不是 ta 说的话，是给你对齐现实的时间）】' + stamp + '，' + gapTxt + '。隔了这么久，按现在这个时段自然接话，别假定刚才的对话是紧接着发生的。';
+        }
+        return '\n\n【系统附注（这不是 ta 说的话，是给你对齐现实的时间）】' + stamp + '，' + gapTxt + '。';
+    } catch (e) { return ''; }
+}
+
 function buildSystemPrompt(role, userMessage) {
     // ===== 新增：加载商品列表 =====
     var productList = [];
@@ -11183,6 +11315,19 @@ var giftCandidates = giftScene ? pickGiftCandidates(userMessage, productList, 8)
         parts.push(voiceRule);
     }
     
+    // 6. 手机里对 ta 的备注（只影响显示，不影响称呼）
+    var aliasBlock = '【🏷️ 你在自己手机里给 ta 的备注】\n';
+    aliasBlock += (role.userAlias ? '你在自己手机上把 ta 备注成「' + role.userAlias + '」。\n' : '你还没在自己手机上给 ta 改备注，显示的是 ta 的名字。\n');
+    aliasBlock += '这只是你私下记 ta 的方式，跟你怎么称呼 ta 是两件事——称呼 ta 一律按 ta 自己说的来（ta 让你叫哥哥就继续叫哥哥，让你叫名字就叫名字），ta 没说过就按你们平时的叫法；不要因为备注名就擅自改口，也不要在聊天里解释这个备注。\n';
+    aliasBlock += '想改的时候在整条回复最末尾另起一行写 [备注:新备注]（2-6 个字，像随手记的绰号），系统会存进你手机里。';
+    parts.push(aliasBlock);
+
+    // 6. 他自己手机的开机密码（记在心里，不主动拿它说事）
+    var pwdBlock = '【🔐 你自己手机的锁屏密码】\n';
+    pwdBlock += '你手机的 4 位开机密码是「' + readPhonePwd(role.id) + '」。这是你自己的秘密，平时不用主动提，ta 问起、或 ta 在你手机上输错了，你再按自己的性子处理。\n';
+    pwdBlock += '想换密码就换、不用请示：在整条回复最末尾另起一行写 [密码:4位数字]，系统会替你换掉并记住；换完不用在聊天里解释。';
+    parts.push(pwdBlock);
+
     // 6. 最后的“紧箍咒”（强行锁住角色）
     parts.push('【🔒 最后一遍警告】');
     parts.push('1. 你是「' + role.name + '」，你不是 AI，不是助手。');
@@ -11915,7 +12060,7 @@ if (m.role === 'user') {
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
         body: JSON.stringify({
             model: CONFIG.model || 'deepseek-v4-pro',
-            messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) }],
+            messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) + buildPhoneTailHint(role.id) + buildAliasTailHint(role.id) + buildTimeTailHint(role, userMessage) }],
             temperature: temperature,
             max_tokens: 1200,
             ...(CONFIG.reasoningEffort === 'off'
@@ -12025,7 +12170,7 @@ if (m.role === 'user') {
     var timeoutId = setTimeout(function() { controller.abort(); }, 60000);
     var relayBody = {
         model: model,
-        messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) }],
+        messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) + buildPhoneTailHint(role.id) + buildAliasTailHint(role.id) + buildTimeTailHint(role, userMessage) }],
         temperature: temperature,
         max_tokens: CONFIG.relayMaxTokens || 1200
     };
@@ -12134,7 +12279,7 @@ if (m.role === 'user') {
     
     var requestBody = {
         model: model,
-        messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) }],
+        messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: userMessage + buildMemeTailHint(userMessage, role) + buildPhoneTailHint(role.id) + buildAliasTailHint(role.id) + buildTimeTailHint(role, userMessage) }],
         temperature: temperature,
         max_tokens: 1200
     };
@@ -15885,7 +16030,7 @@ function renderContacts() {
         } else if (timeSinceUser > CONSTANTS.OFFLINE_THRESHOLD && CONFIG.sleepMode[role.id] !== true) {
             statusDotHtml = '<span class="contact-status offline"></span>';
         }
-        item.innerHTML = '<div class="contact-avatar" style="' + avatarStyle + '">' + (role.avatar ? '' : escapeHtml(getInitials(role.name))) + '</div><div class="contact-info"><div class="contact-name">' + (isHeartBound ? '💕 ' : '') + escapeHtml(role.name) + statusDotHtml + '</div><div class="contact-preview">' + escapeHtml(preview) + '</div></div>' + dotHtml;
+        item.innerHTML = '<div class="contact-avatar" style="' + avatarStyle + '">' + (role.avatar ? '' : escapeHtml(getInitials(roleDisplayName(role)))) + '</div><div class="contact-info"><div class="contact-name">' + (isHeartBound ? '💕 ' : '') + escapeHtml(roleDisplayName(role)) + statusDotHtml + '</div><div class="contact-preview">' + escapeHtml(preview) + '</div></div>' + dotHtml;
         item.addEventListener('click', function() {
             clearUnreadForRole(role.id);
             currentRoleId = role.id;
@@ -15914,7 +16059,7 @@ function renderRoleManager() {
         var isPinned = isContactPinned(role.id), isHeartBound = CONFIG.heart.bindRoleId === role.id;
         var heartValue = role.heartData ? role.heartData.value : 65;
         var intimacy = role.extendedState ? Math.round(role.extendedState.intimacy || 0) : 0;
-        card.innerHTML = '<div class="role-card-header"><div class="role-avatar-mini" style="' + avatarPreviewStyle + '"></div><input class="role-name-input" type="text" value="' + escapeHtml(role.name) + '" data-id="' + role.id + '" placeholder="输入角色名" /><span style="font-size:9px;color:var(--text-secondary);margin-right:4px;">亲密度' + intimacy + '</span><button class="role-heart-bind" data-id="' + role.id + '" style="font-size:13px;cursor:pointer;background:none;border:none;padding:4px;color:' + (isHeartBound ? '#ff6b81' : 'rgba(255,255,255,0.2)') + ';" title="' + (isHeartBound ? '已绑定心跳' : '绑定心跳') + '"><i class="fas fa-heart"></i></button><button class="role-pin-toggle" data-id="' + role.id + '" style="font-size:13px;cursor:pointer;background:none;border:none;padding:4px;color:' + (isPinned ? '#f39c12' : '#999') + ';" title="' + (isPinned ? '取消置顶' : '置顶联系人') + '"><i class="fas fa-star"></i></button><button class="role-expand" data-id="' + role.id + '"><i class="fas fa-chevron-down"></i></button><button class="role-delete" data-id="' + role.id + '"><i class="fas fa-trash-alt"></i></button></div><div class="role-body" id="roleBody_' + role.id + '"><div class="role-avatar-upload"><div class="preview-circle" id="avatarPreview_' + role.id + '" style="' + avatarPreviewStyle + '"></div><button class="upload-btn" data-id="' + role.id + '" data-type="avatar">更换头像</button><button class="remove-btn" data-id="' + role.id + '" data-type="avatar-remove" ' + (role.avatar ? '' : 'style="display:none;"') + '>移除</button></div><div class="role-bg-upload"><div class="preview-box-small" id="bgPreview_' + role.id + '" style="' + bgPreviewStyle + '"></div><button class="upload-btn" data-id="' + role.id + '" data-type="bg">更换背景</button><button class="remove-btn" data-id="' + role.id + '" data-type="bg-remove" ' + (role.chatBg ? '' : 'style="display:none;"') + '>移除</button></div><div class="field-group"><label>🧑 人设</label><textarea class="role-field" data-id="' + role.id + '" data-field="persona" rows="2">' + escapeHtml(role.persona || '') + '</textarea></div><div class="field-group"><label>🌍 背景</label><textarea class="role-field" data-id="' + role.id + '" data-field="background" rows="2">' + escapeHtml(role.background || '') + '</textarea></div><div class="field-group"><label>💬 说话风格</label><textarea class="role-field" data-id="' + role.id + '" data-field="style" rows="2">' + escapeHtml(role.style || '') + '</textarea></div><div class="field-group"><label>📎 补充项</label><textarea class="role-field" data-id="' + role.id + '" data-field="extra" rows="2">' + escapeHtml(role.extra || '') + '</textarea></div><div style="margin-top:4px;font-size:10px;color:var(--text-secondary);">消息数：' + (role.messages ? role.messages.length : 0) + ' ｜ 心跳：' + heartValue + '% ｜ 亲密度：' + intimacy + '</div></div>';
+        card.innerHTML = '<div class="role-card-header"><div class="role-avatar-mini" style="' + avatarPreviewStyle + '"></div><input class="role-name-input" type="text" value="' + escapeHtml(role.name) + '" data-id="' + role.id + '" placeholder="输入角色名" /><span style="font-size:9px;color:var(--text-secondary);margin-right:4px;">亲密度' + intimacy + '</span><button class="role-heart-bind" data-id="' + role.id + '" style="font-size:13px;cursor:pointer;background:none;border:none;padding:4px;color:' + (isHeartBound ? '#ff6b81' : 'rgba(255,255,255,0.2)') + ';" title="' + (isHeartBound ? '已绑定心跳' : '绑定心跳') + '"><i class="fas fa-heart"></i></button><button class="role-pin-toggle" data-id="' + role.id + '" style="font-size:13px;cursor:pointer;background:none;border:none;padding:4px;color:' + (isPinned ? '#f39c12' : '#999') + ';" title="' + (isPinned ? '取消置顶' : '置顶联系人') + '"><i class="fas fa-star"></i></button><button class="role-expand" data-id="' + role.id + '"><i class="fas fa-chevron-down"></i></button><button class="role-delete" data-id="' + role.id + '"><i class="fas fa-trash-alt"></i></button></div><div class="role-body" id="roleBody_' + role.id + '"><div class="role-avatar-upload"><div class="preview-circle" id="avatarPreview_' + role.id + '" style="' + avatarPreviewStyle + '"></div><button class="upload-btn" data-id="' + role.id + '" data-type="avatar">更换头像</button><button class="remove-btn" data-id="' + role.id + '" data-type="avatar-remove" ' + (role.avatar ? '' : 'style="display:none;"') + '>移除</button></div><div class="role-bg-upload"><div class="preview-box-small" id="bgPreview_' + role.id + '" style="' + bgPreviewStyle + '"></div><button class="upload-btn" data-id="' + role.id + '" data-type="bg">更换背景</button><button class="remove-btn" data-id="' + role.id + '" data-type="bg-remove" ' + (role.chatBg ? '' : 'style="display:none;"') + '>移除</button></div><div class="field-group"><label>🏷️ 备注名</label><input class="role-field" type="text" data-id="' + role.id + '" data-field="remark" value="' + escapeHtml(role.remark || '') + '" placeholder="只在聊天界面显示，AI 不读取" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-size:12px;outline:none;" /></div><div class="field-group"><label>🧑 人设</label><textarea class="role-field" data-id="' + role.id + '" data-field="persona" rows="2">' + escapeHtml(role.persona || '') + '</textarea></div><div class="field-group"><label>🌍 背景</label><textarea class="role-field" data-id="' + role.id + '" data-field="background" rows="2">' + escapeHtml(role.background || '') + '</textarea></div><div class="field-group"><label>💬 说话风格</label><textarea class="role-field" data-id="' + role.id + '" data-field="style" rows="2">' + escapeHtml(role.style || '') + '</textarea></div><div class="field-group"><label>📎 补充项</label><textarea class="role-field" data-id="' + role.id + '" data-field="extra" rows="2">' + escapeHtml(role.extra || '') + '</textarea></div><div style="margin-top:4px;font-size:10px;color:var(--text-secondary);">消息数：' + (role.messages ? role.messages.length : 0) + ' ｜ 心跳：' + heartValue + '% ｜ 亲密度：' + intimacy + ' ｜ 你备注 ta：' + escapeHtml(role.userAlias || '—') + '</div></div>';
         var expandBtn = card.querySelector('.role-expand'), body = card.querySelector('.role-body');
         var isOpen = false;
         expandBtn.addEventListener('click', function() {
@@ -17745,6 +17890,65 @@ function tryTransferByKeyword(role) {
 }
 
 // 从 AI 回复里的 [转账 XXX] 生成转账卡片
+// 把 AI 给自己手机里给 ta 的备注同步进 phone_data
+function syncUserAliasToPhone(roleId, alias) {
+    try {
+        var raw = localStorage.getItem('phone_data_' + roleId);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return;
+        d.userNickname = alias;
+        localStorage.setItem('phone_data_' + roleId, JSON.stringify(d));
+    } catch (e) {}
+}
+
+// AI 自己改自己手机的密码：[密码:1234]（换过至少满 30 天才允许再换；静默生效，不提示）
+function detectAndProcessPhonePassword(roleId, reply) {
+    var text = String(reply == null ? '' : reply);
+    var m = text.match(/\[密码\s*[:：]\s*(\d{4})\]/);
+    if (!m) return reply;
+    var strip = function(t) { return t.replace(/\[密码\s*[:：][^\]\n]*\]/g, '').replace(/\n{3,}/g, '\n\n').trim(); };
+    var pwd = m[1];
+    var d = {};
+    try { d = JSON.parse(localStorage.getItem('phone_data_' + roleId) || 'null') || {}; } catch (e0) { d = {}; }
+    if (d.passwordChanged && d.password) {
+        if (!Number(d.passwordAt)) { d.passwordAt = Date.now(); try { localStorage.setItem('phone_data_' + roleId, JSON.stringify(d)); } catch (e1) {} }
+        if (Date.now() - Number(d.passwordAt) < 30 * 86400000) return strip(text);
+    }
+    if (pwd === readPhonePwd(roleId)) return strip(text);
+    d.password = pwd;
+    d.passwordChanged = true;
+    d.passwordAt = Date.now();
+    d.pwdHintAt = 0;
+    d.passwordReason = '';
+    try { localStorage.setItem('phone_data_' + roleId, JSON.stringify(d)); } catch (e2) {}
+    return strip(text);
+}
+
+// AI 自己改「手机里给 ta 的备注」：[备注:xxx]（只影响显示，不改称呼）
+function detectAndProcessUserAlias(roleId, reply) {
+    var role = roles.find(function(r) { return r.id === roleId; });
+    if (!role) return reply;
+    var text = String(reply == null ? '' : reply);
+    var m = text.match(/\[备注\s*[:：]\s*([^\]\n]{1,12})\]/);
+    if (!m) return reply;
+    var nick = m[1].trim().replace(/^[「『\s]+|[」』\s]+$/g, '');
+    if (!nick || nick.length > 12) return reply;
+    // 十天冷却：第一次随意改；之后十天最多改一次，省 token
+    var _aliasAt = Number(role.userAliasAt || 0);
+    if (_aliasAt && (Date.now() - _aliasAt) < 10 * 86400000) {
+        return text.replace(/\[备注\s*[:：][^\]\n]*\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    var changed = (String(role.userAlias || '') !== nick);
+    role.userAlias = nick;
+    role.userAliasAt = Date.now();
+    try { syncUserAliasToPhone(roleId, nick); } catch (e) {}
+    try { if (typeof saveAllData === 'function') saveAllData(); } catch (e) {}
+    reply = text.replace(/\[备注\s*[:：][^\]\n]*\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    if (changed) { try { showToast('🏷️ 你在手机里把 ta 备注成了「' + nick + '」'); } catch (e) {} }
+    return reply;
+}
+
 function detectAndProcessTransfer(roleId, reply) {
     var role = roles.find(function(r) { return r.id === roleId; });
     if (!role) return reply;
