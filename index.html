@@ -8962,6 +8962,9 @@ if (data.user && data.user.role) {
                     });
                     const loadData = await loadRes.json();
                     if (loadData.success && loadData.data) {
+                        // 登录时已经拉过一次云端，启动阶段不再重复拉
+                        window.__cloudBootSyncStarted = true;
+                        window.__cloudBootSyncDone = true;
                         // 如果本地完全没有数据，先把云端全部搬过来
                         var localRaw = localStorage.getItem('ds_multirole_v2');
                         if (!localRaw || !JSON.parse(localRaw).roles || JSON.parse(localRaw).roles.length === 0) {
@@ -9001,14 +9004,23 @@ if (data.user && data.user.role) {
                 // ===== 结束 =====
 
                 
-                alert('✨ 欢迎回来！');
+                try { showToast('✨ 欢迎回来'); } catch (e) { alert('✨ 欢迎回来！'); }
                 hideLoginScreen();
 
 // ===== 新增：标记登录成功，避免重复弹窗 =====
 localStorage.setItem('dream_user_just_logged_in', 'true');
 // ===== 新增结束 =====
 
-                location.reload();
+                // 不再整页 reload：登录页本身已经把数据合并进本地，直接启动主程序
+                setTimeout(function() {
+                    try {
+                        if (typeof init === 'function') init();
+                        else location.reload();
+                    } catch (e) {
+                        console.error('登录后启动失败:', e);
+                        location.reload();
+                    }
+                }, 50);
             } else {
                 alert('❌ ' + (data.error || '登录失败'));
             }
@@ -27541,6 +27553,8 @@ var forceCloseInterval = setInterval(function() {
     var token = localStorage.getItem('dream_token');
     if (token) {
         setTimeout(function() {
+            if (window.__cloudBootSyncStarted) return;
+            window.__cloudBootSyncStarted = true;
             fetch(API_BASE + '/data/load', {
                 headers: { 'Authorization': 'Bearer ' + token }
             })
@@ -32221,103 +32235,6 @@ function generateNaturalMemoryText(role) {
     if (lines.length === 0) return '';
     return '我记得：\n' + lines.join('\n');
 }
-
-// ============================================================
-//  ☁️ 登录后从云端加载数据
-// ============================================================
-
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-        var token = localStorage.getItem('dream_token');
-        if (!token) return;
-        
-        console.log('☁️ 检查云端数据...');
-        
-        fetch(API_BASE + '/data/load', {
-            headers: { 'Authorization': 'Bearer ' + token }
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(result) {
-            if (result.success && result.data) {
-                console.log('☁️ 从云端加载数据成功');
-                var cloudData = result.data;
-                
-                if (cloudData.config) {
-                var oldApiKey = CONFIG.apiKey;
-                var oldRelayApiKey = CONFIG.relayApiKey;
-                var oldTtsApiKey = CONFIG.voice && CONFIG.voice.apiKey;
-                var _keepWallpaper = CONFIG.wallpaper;
-                var _keepUserAvatar = CONFIG.userAvatar;
-                var _keepDiaries = Array.isArray(CONFIG.diaries) ? CONFIG.diaries : [];
-
-                CONFIG = Object.assign({}, CONFIG, cloudData.config);
-                if (!CONFIG.desktopTheme) CONFIG.desktopTheme = 'pine';
-                // 日记本地优先：云端 config 里的旧 diaries 快照不覆盖本地已写日记，稍后用顶层 diaries 并集补充
-                CONFIG.diaries = _keepDiaries;
-
-                if (_keepWallpaper && typeof _keepWallpaper === 'string' && _keepWallpaper.indexOf('data:') === 0) {
-                    CONFIG.wallpaper = _keepWallpaper;
-                }
-                if (_keepUserAvatar && typeof _keepUserAvatar === 'string' && _keepUserAvatar.indexOf('data:') === 0) {
-                    CONFIG.userAvatar = _keepUserAvatar;
-                }
-                CONFIG.apiKey = oldApiKey || CONFIG.apiKey;
-                CONFIG.relayApiKey = oldRelayApiKey || CONFIG.relayApiKey;
-                if (CONFIG.voice) {
-                    CONFIG.voice.apiKey = oldTtsApiKey || CONFIG.voice.apiKey;
-                }
-            }
-                
-               if (cloudData.roles && cloudData.roles.length > 0) {
-                    if (roles.length === 0) {
-                        roles = cloudData.roles;
-                        if (!currentRoleId || !roles.find(function(r) { return r.id === currentRoleId; })) {
-                            currentRoleId = roles[0] ? roles[0].id : null;
-                        }
-                        console.log('☁️ 本地为空，已从云端加载');
-                    window.__skipNextSave = true;  // 防止本地空数据覆盖云端
-                    } else {
-                        // ⭐ 按时间戳合并
-                        var merged2 = mergeCloudDataByTimestamp(
-                            cloudData.roles,
-                            cloudData.config,
-                            cloudData.diaries
-                        );
-                        if (merged2 > 0) {
-                            console.log('☁️ 按时间戳合并完成，改动 ' + merged2 + ' 处');
-                        } else {
-                            console.log('☁️ 本地数据已是最新，无需合并');
-                        }
-                    }
-                }
-                
-                if (cloudData.diaries && Array.isArray(cloudData.diaries)) {
-                    if (!Array.isArray(CONFIG.diaries)) CONFIG.diaries = [];
-                    var _localIds = {};
-                    CONFIG.diaries.forEach(function(d) { if (d && d.id) _localIds[d.id] = true; });
-                    cloudData.diaries.forEach(function(d) {
-                        if (d && d.id && !_localIds[d.id]) {
-                            CONFIG.diaries.push(d);
-                        }
-                    });
-                }
-                
-                if (typeof renderContacts === 'function') renderContacts();
-                if (typeof renderRoleManager === 'function') renderRoleManager();
-                if (typeof renderDiaryAll === 'function') renderDiaryAll();
-                if (typeof updateChatTitle === 'function') updateChatTitle();
-                if (typeof updateHeartDisplay === 'function') updateHeartDisplay();
-                if (typeof applyDesktopTheme === 'function') applyDesktopTheme(CONFIG.desktopTheme || 'pine');
-                
-                console.log('☁️ 已合并云端数据到本地');
-            }
-        })
-        .catch(function(e) {
-            console.error('☁️ 云端加载失败:', e);
-        });
-    }, 1000);
-});
-
 
 // ============================================================
 // 💸 转账卡片点击收款
