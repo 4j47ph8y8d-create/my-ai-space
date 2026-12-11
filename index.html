@@ -12692,6 +12692,7 @@ function friendlyChatError(e) {
     var raw = String((e && e.message) ? e.message : (e || '')).trim();
     var low = raw.toLowerCase();
     if (/insufficient|balance|余额不足|not enough/.test(low)) return '接口账户余额不足（中转/官方 Key 需要充值，或换一把 Key）';
+    if (/空响应|null|非 json|格式异常|unexpected token/.test(low)) return '接口这次返回空内容（网关/中转临时抖动），再发一次试试';
     if (/invalid api key|unauthorized|401|authentication/.test(low)) return 'API Key 无效或已过期，去设置里检查';
     if (/quota|402|payment required|额度/.test(low)) return '接口额度用完了，需要充值';
     if (/429|rate limit|too many/.test(low)) return '请求太频繁，等几十秒再试';
@@ -14030,15 +14031,46 @@ function forgetBrainMemory(roleId, text) {
     } catch (e) {}
 }
 
+function readChatCompletionJson(resp, label) {
+    return resp.text().then(function(rawText) {
+        var data = null;
+        try {
+            data = JSON.parse(rawText);
+        } catch (e) {
+            throw new Error((label || '接口') + '返回非 JSON：' + String(rawText || '').slice(0, 120));
+        }
+        if (!data || typeof data !== 'object') {
+            throw new Error((label || '接口') + '返回空响应/null（HTTP ' + resp.status + '）：' + String(rawText || '').slice(0, 120));
+        }
+        if (!Array.isArray(data.choices) || !data.choices[0] || !data.choices[0].message) {
+            var errMsg = data.error ? (data.error.message || JSON.stringify(data.error)) : '';
+            throw new Error((label || '接口') + '返回格式异常' + (errMsg ? '：' + String(errMsg).slice(0, 120) : '') + ' ' + String(rawText || '').slice(0, 120));
+        }
+        return data;
+    });
+}
+
 function callAI(userMessage, role, voiceRequested, opts) {
-    var mode = CONFIG.accessMode || 'direct';
-    if (mode === 'direct') {
-        return callDeepSeekDirect(userMessage, role, voiceRequested, opts);
-    } else if (mode === 'relay') {
-        return callRelayAPI(userMessage, role, voiceRequested, opts);
-    } else if (mode === 'websearch') {
-        return callWebSearchAPI(userMessage, role, voiceRequested, opts);
-    }
+    var run = function() {
+        var mode = CONFIG.accessMode || 'direct';
+        if (mode === 'direct') {
+            return callDeepSeekDirect(userMessage, role, voiceRequested, opts);
+        } else if (mode === 'relay') {
+            return callRelayAPI(userMessage, role, voiceRequested, opts);
+        } else if (mode === 'websearch') {
+            return callWebSearchAPI(userMessage, role, voiceRequested, opts);
+        }
+        return Promise.reject(new Error('未配置 AI 接入方式'));
+    };
+    return run().catch(function(e) {
+        var msg = String((e && e.message) ? e.message : e || '');
+        // 网关/中转偶发返回 null 或空 body：自动重试一次，避免把 200 空响应当成正常回复
+        if (/空响应|null|非 JSON|格式异常|unexpected token/i.test(msg)) {
+            console.warn('⚠️ AI 接口返回空响应，自动重试一次:', msg.slice(0, 120));
+            return run();
+        }
+        throw e;
+    });
 }
 
 async function callDeepSeekDirect(userMessage, role, voiceRequested, opts) {
@@ -14137,7 +14169,7 @@ if (m.role === 'user') {
                 throw new Error(msg);
             });
         }
-        return resp.json();
+        return readChatCompletionJson(resp, '直连接口');
     }).then(function(data) {
         var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
         try { recordMemeDiag({ mode: 'direct', model: CONFIG.model || 'deepseek-v4-pro', maxTokens: 1200, think: (CONFIG.reasoningEffort || 'high'), finish: ((data.choices && data.choices[0] && data.choices[0].finish_reason) || 'unknown'), replyLen: String(reply || '').length, replyTail: String(reply || '').slice(-40), hasMark: /\[表情包/.test(String(reply || '')) }); } catch (e) {}
@@ -14252,7 +14284,7 @@ if (m.role === 'user') {
                 throw new Error('[' + resp.status + ']' + (code ? ' ' + code + ' · ' : ' ') + msg + (tail ? ' | ' + tail : ''));
             });
         }
-        return resp.json();
+        return readChatCompletionJson(resp, '中转接口');
     }).then(function(data) {
         var msgObj = data.choices && data.choices[0] && data.choices[0].message;
         var reply = (msgObj && msgObj.content) || '';
@@ -14375,7 +14407,7 @@ if (m.role === 'user') {
                 throw new Error(msg);
             });
         }
-        return resp.json();
+        return readChatCompletionJson(resp, '联网接口');
     }).then(function(data) {
         var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
         if (!String(reply || '').trim()) {
@@ -15426,7 +15458,25 @@ function checkAndSendActiveMessage(role) {
     });
 }
 
-function checkAllRolesForActiveMessages() {
+var _autoReplyRunning = false;
+
+function isRoleRecentlyChatted(role, now) {
+    if (!role) return true;
+    var interval = getAutoReplyIntervalMs();
+    var latest = 0;
+    var msgs = role.messages || [];
+    if (msgs.length) {
+        var lastMsgTime = new Date(msgs[msgs.length - 1].time || 0).getTime();
+        if (isFinite(lastMsgTime)) latest = Math.max(latest, lastMsgTime);
+    }
+    var st = role.extendedState || {};
+    var lastUser = st.lastUserMessageTime || (CONFIG.lastChatVisit && CONFIG.lastChatVisit[role.id]) || 0;
+    var lastAi = st.lastAiMessageTime || (CONFIG.lastAiMessageTime && CONFIG.lastAiMessageTime[role.id]) || 0;
+    latest = Math.max(latest, lastUser, lastAi);
+    return latest > 0 && (now - latest) < interval;
+}
+
+async function checkAllRolesForActiveMessages() {
 
 if (CONFIG.autoReplyEnabled === false) {
         console.log('自动回复已关闭，跳过');
@@ -15439,32 +15489,82 @@ if (CONFIG.autoReplyEnabled === false) {
         return;
     }
 
-    console.log('🔍 检测所有角色（按设定回复时间主动陪伴）...');
-
-    // ========== 新增：检查当前是否有通话进行中 ==========
-    var isAnyCallActive = false;
-    var callRoleId = null;
-    if (window.CallController && window.CallController.isActive && window.CallController.currentRole) {
-        isAnyCallActive = true;
-        callRoleId = window.CallController.currentRole.id;
+    if (_autoReplyRunning) {
+        console.log('⏳ 上一轮自动回复还在处理中，跳过本轮');
+        return;
     }
+    _autoReplyRunning = true;
 
-    roles.forEach(function(role) {
-        // 角色个人主动消息关闭：不参与本地轮询
-        if (role && role.autoMessageEnabled === false) {
-            console.log('⏸️ ' + role.name + ' 主动消息已关闭，跳过');
+    try {
+        console.log('🔍 检测所有角色（按设定回复时间轮询主动陪伴）...');
+
+        // ========== 新增：检查当前是否有通话进行中 ==========
+        var isAnyCallActive = false;
+        var callRoleId = null;
+        if (window.CallController && window.CallController.isActive && window.CallController.currentRole) {
+            isAnyCallActive = true;
+            callRoleId = window.CallController.currentRole.id;
+        }
+
+        var orderedRoles = roles.filter(function(r) { return r && r.id; });
+        if (!orderedRoles.length) return;
+
+        // 从上次发过消息的角色之后开始，保证三个角色轮流，不会每次都从第一个开始
+        var startIdx = 0;
+        if (CONFIG.autoReplyLastRoleId) {
+            var lastIdx = orderedRoles.findIndex(function(r) { return r.id === CONFIG.autoReplyLastRoleId; });
+            if (lastIdx >= 0) startIdx = (lastIdx + 1) % orderedRoles.length;
+        }
+
+        var now = Date.now();
+        var chatScreen = document.getElementById('chatScreen');
+        var chatOpen = !!(chatScreen && chatScreen.classList.contains('open'));
+        var currentRole = chatOpen && typeof getCurrentRole === 'function' ? getCurrentRole() : null;
+
+        // 用户正开着聊天页在聊：本轮自动回复直接不触发，避免打断
+        if (chatOpen) {
+            console.log('💬 用户正在聊天中，本轮自动回复不触发');
             return;
         }
-        // 如果是通话中的角色，跳过检查（由通话结束后单独触发）
-        if (isAnyCallActive && callRoleId === role.id) {
-            console.log('⏸️ ' + role.name + ' 正在通话中，跳过主动消息检查');
-            return;
+
+        for (var i = 0; i < orderedRoles.length; i++) {
+            var role = orderedRoles[(startIdx + i) % orderedRoles.length];
+
+            // 角色个人主动消息关闭：不参与本地轮询
+            if (role.autoMessageEnabled === false) {
+                console.log('⏸️ ' + role.name + ' 主动消息已关闭，跳过');
+                continue;
+            }
+            // 通话中的角色跳过（由通话结束后单独触发）
+            if (isAnyCallActive && callRoleId === role.id) {
+                console.log('⏸️ ' + role.name + ' 正在通话中，跳过主动消息检查');
+                continue;
+            }
+            // 用户正开着这个角色的聊天页，不打断
+            if (chatOpen && currentRole && currentRole.id === role.id) {
+                console.log('⏸️ ' + role.name + ' 正在聊天页中，跳过');
+                continue;
+            }
+            // 刚聊过的角色跳过，顺延到下一个
+            if (isRoleRecentlyChatted(role, now)) {
+                console.log('⏭️ ' + role.name + ' 刚刚还在聊，跳过本轮');
+                continue;
+            }
+
+            var sent = await checkAndSendActiveMessage(role);
+            if (sent) {
+                CONFIG.autoReplyLastRoleId = role.id;
+                try { debouncedSaveAllData(); } catch (e) {}
+                return; // 每轮只发一个角色
+            }
         }
-        checkAndSendActiveMessage(role).catch(function(err) {
-            console.error('⚠️ ' + role.name + ' 主动消息失败:', err);
-            return false;
-        });
-    });
+
+        console.log('😴 本轮没有满足条件的角色（可能都在聊天冷却中），不触发自动回复');
+    } catch (e) {
+        console.error('轮询主动消息失败:', e);
+    } finally {
+        _autoReplyRunning = false;
+    }
 }
 
 function getAutoReplyIntervalMs() {
@@ -16218,7 +16318,7 @@ async function analyzeImageWithVL(base64Image, userText) {
                 if (resp.status === 404 || (resp.status === 400 && /model/i.test(errText))) continue;
                 throw new Error(lastErr);
             }
-            var data = await resp.json();
+            var data = await readChatCompletionJson(resp, '识图接口');
             var txt = '';
             if (data.choices && data.choices[0] && data.choices[0].message) {
                 var mc = data.choices[0].message.content;
@@ -17174,10 +17274,7 @@ async function callAIForMomentReply(systemPrompt, userPrompt, maxTokens) {
             var errText = await resp.text();
             throw new Error('API 错误 (' + resp.status + '): ' + errText.slice(0, 200));
         }
-        var data = await resp.json();
-        if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-            throw new Error('API 返回格式异常');
-        }
+        var data = await readChatCompletionJson(resp, '朋友圈接口');
         var msgObj = data.choices[0].message;
         var content = msgObj.content || '';
         var reasonTxt = msgObj.reasoning_content || '';
