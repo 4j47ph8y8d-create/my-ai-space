@@ -413,27 +413,75 @@
             btn.classList.add('enabled');
         }
 
+        // 统一清洗角色列表：只保留真的角色，绝不塞默认假角色
+        function normalizeRoles(data) {
+            const arr = Array.isArray(data) ? data : (data && Array.isArray(data.roles) ? data.roles : []);
+            return arr
+                .filter(r => r && (r.name || r.nickname))
+                .map(r => ({ id: String(r.id || r.name || r.nickname), name: String(r.name || r.nickname) }));
+        }
+
+        // 先读 localStorage（主应用同一域名）
+        function loadRolesFromLocal() {
+            const keys = ['ds_multirole_v2', 'ds_multiRole_v2'];
+            for (const key of keys) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const roles = normalizeRoles(JSON.parse(raw));
+                    if (roles.length) return roles;
+                } catch (e) {}
+            }
+            return [];
+        }
+
+        // localStorage 被清过或没同步时，再从主应用 IndexedDB 读一遍
+        function loadRolesFromIDB() {
+            return new Promise(resolve => {
+                let done = false;
+                const finish = list => { if (!done) { done = true; resolve(Array.isArray(list) ? list : []); } };
+                setTimeout(() => finish([]), 1800);
+                try {
+                    const req = indexedDB.open('LunarReverieDB');
+                    req.onerror = () => finish([]);
+                    req.onsuccess = () => {
+                        const db = req.result;
+                        try {
+                            if (!db.objectStoreNames.contains('data')) { db.close(); finish([]); return; }
+                            const tx = db.transaction('data', 'readonly');
+                            const getReq = tx.objectStore('data').get('ds_multirole_v2');
+                            getReq.onerror = () => { db.close(); finish([]); };
+                            getReq.onsuccess = () => {
+                                const rec = getReq.result;
+                                const data = rec && rec.value !== undefined ? rec.value : rec;
+                                db.close();
+                                finish(normalizeRoles(data));
+                            };
+                        } catch (e) { try { db.close(); } catch (_) {} finish([]); }
+                    };
+                } catch (e) { finish([]); }
+            });
+        }
+
         // 点击开始游戏按钮
-        function startGame() {
+        async function startGame() {
             if (!selectedUrl) return; // 没选游戏没反应
 
             const overlay = document.getElementById('roleSelectorOverlay');
             const list = document.getElementById('roleList');
             list.innerHTML = '';
-            
-            // 读取角色（增加容错）
-            let roles = [];
-            try {
-                const raw = localStorage.getItem('ds_multiRole_v2');
-                if (raw) {
-                    const data = JSON.parse(raw);
-                    if (data.roles && data.roles.length > 0) roles = data.roles;
-                }
-            } catch(e) {}
-            
-            // 默认角色容错
-            if (roles.length === 0) {
-                roles = [{id:'1', name:'秦彻'}, {id:'2', name:'夏以昼'}];
+
+            let roles = loadRolesFromLocal();
+            if (!roles.length) roles = await loadRolesFromIDB();
+
+            // 没有角色就明确提示，绝不显示别人的角色
+            if (!roles.length) {
+                const tip = document.createElement('div');
+                tip.style.cssText = 'padding:18px 6px;color:#9fb4c7;font-size:14px;line-height:1.7;text-align:center;';
+                tip.textContent = '没有读到这个账号的角色。请先回主应用登录，等角色列表加载后再进来。';
+                list.appendChild(tip);
+                overlay.style.display = 'flex';
+                return;
             }
 
             roles.forEach(r => {
@@ -443,11 +491,11 @@
                 btn.onclick = () => {
                     overlay.style.display = 'none';
                     // 跳转，带上角色名字和 ID
-                    window.location.href = `${selectedUrl}?roleName=${encodeURIComponent(r.name)}&roleId=${r.id}`;
+                    window.location.href = `${selectedUrl}?roleName=${encodeURIComponent(r.name)}&roleId=${encodeURIComponent(r.id)}`;
                 };
                 list.appendChild(btn);
             });
-            
+
             overlay.style.display = 'flex';
         }
     </script>

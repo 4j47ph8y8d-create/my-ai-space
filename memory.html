@@ -661,6 +661,21 @@ body {
 .mem-batch-bar .batch-btns .btn-delete { background: rgba(240, 130, 130, 0.15); color: #D07A7A; }
 .mem-batch-bar .batch-btns .btn-cancel { background: rgba(212, 197, 224, 0.4); color: #8B82A0; }
 
+/* 群聊记忆 */
+.gmem-tip { font-size: 12px; color: #8a7f8f; line-height: 1.6; margin: 2px 2px 12px; }
+.gmem-group { background: rgba(255,255,255,0.72); border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+.gmem-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(245,183,200,0.14); }
+.gmem-head .nm { font-size: 14px; font-weight: 600; color: #4a3f4f; }
+.gmem-head .cnt { font-size: 11px; color: #9b8ea0; margin-left: 6px; }
+.gmem-clear { border: none; background: transparent; color: #c0526a; font-size: 12px; cursor: pointer; padding: 4px 6px; }
+.gmem-empty { padding: 14px 12px; font-size: 12px; color: #a99fae; }
+.gmem-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-top: 1px solid rgba(0,0,0,0.045); }
+.gmem-item .who { flex-shrink: 0; font-size: 11px; color: #7d6f84; background: rgba(150,155,231,0.12); border-radius: 8px; padding: 3px 7px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmem-item .tx { flex: 1; min-width: 0; font-size: 13px; color: #4a3f4f; line-height: 1.55; word-break: break-word; }
+.gmem-item .tm { display: block; font-size: 10px; color: #a99fae; margin-top: 3px; }
+.gmem-del { flex-shrink: 0; border: none; background: transparent; color: #c9bfd0; font-size: 13px; padding: 2px 4px; cursor: pointer; }
+.gmem-del:active { color: #c0526a; }
+
 /* 记忆分类 */
 .mem-category { margin-bottom: 12px; }
 
@@ -1227,12 +1242,16 @@ body {
             <button class="memory-tab" data-tab="memory">
                 <span class="tab-icon"><i class="fas fa-brain"></i></span>记忆库
             </button>
+            <button class="memory-tab" data-tab="group">
+                <span class="tab-icon"><i class="fas fa-users"></i></span>群聊记忆
+            </button>
         </div>
       </div><!-- /mem-head -->
 
         <!-- 面板 -->
         <div class="memory-panel active" id="panelSummary"></div>
         <div class="memory-panel" id="panelMemory"></div>
+        <div class="memory-panel" id="panelGroup"></div>
 
     </div>
 
@@ -2295,11 +2314,110 @@ document.getElementById('confirmOverlay').addEventListener('click', function(e) 
     }
 });
 
+// ========== 群聊记忆 ==========
+var GMEM_KEY = 'ds_group_mems_v1';
+var GROUPS_KEY = 'ds_groups_v1';
+function readGroupMems() {
+    try { return JSON.parse(localStorage.getItem(GMEM_KEY) || '[]') || []; } catch (e) { return []; }
+}
+function writeGroupMems(list) {
+    try { localStorage.setItem(GMEM_KEY, JSON.stringify(list || [])); } catch (e) {}
+}
+function readGroups() {
+    try { return JSON.parse(localStorage.getItem(GROUPS_KEY) || '[]') || []; } catch (e) { return []; }
+}
+function readGroupSums() {
+    try { return JSON.parse(localStorage.getItem('ds_group_sums_v1') || '[]') || []; } catch (e) { return []; }
+}
+function writeGroupSums(list) {
+    try { localStorage.setItem('ds_group_sums_v1', JSON.stringify(list || [])); } catch (e) {}
+}
+function renderGroupMemories() {
+    var panel = document.getElementById('panelGroup');
+    if (!panel) return;
+    var sums = readGroupSums().filter(function (x) { return x.rid === currentRoleId; });
+    var groups = readGroups();
+    var mems = readGroupMems();
+    var byGid = {};
+    sums.forEach(function (x) { (byGid[x.gid] = byGid[x.gid] || []).push(x); });
+
+    var html = '<div class="gmem-tip">群聊记忆是这个角色自己的第一人称记忆：角色自己是「我」，你和其他人按名字称呼。删掉相关的群消息，覆盖到它的摘要也会一起删。</div>';
+
+    if (!groups.length && !sums.length) {
+        html += '<div class="empty-state"><i class="fas fa-users"></i><p>还没有群聊记忆</p><span class="empty-hint">在联系人里建个群，聊几轮就会自动总结</span></div>';
+        panel.innerHTML = html;
+        return;
+    }
+
+    groups.sort(function (a, b) { return (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0); });
+    groups.forEach(function (g) {
+        var list = (byGid[g.id] || []).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        var rawCount = mems.filter(function (m) { return m.gid === g.id; }).length;
+        html += '<div class="gmem-group">' +
+            '<div class="gmem-head"><div><span class="nm">' + escapeHtml(g.name) + '</span><span class="cnt">' + list.length + ' 段记忆</span></div>' +
+            '<button class="gmem-clear" data-gid="' + escapeHtml(g.id) + '">清空</button></div>';
+        if (!list.length) {
+            html += '<div class="gmem-empty">还没攒够一轮，再聊几句就会自动总结成一段记忆。</div>';
+        } else {
+            list.forEach(function (x) {
+                html += '<div class="gmem-item">' +
+                    '<div class="tx">' + escapeHtml(String(x.text || '').slice(0, 300)) +
+                    '<span class="tm">' + formatDateDisplay(x.ts) + '</span></div>' +
+                    '<button class="gmem-del" data-id="' + escapeHtml(x.id) + '" title="删掉这段记忆">×</button>' +
+                    '</div>';
+            });
+        }
+        html += '</div>';
+    });
+
+    // 已解散但还有摘要的群
+    var orphanGids = Object.keys(byGid).filter(function (gid) { return !groups.some(function (g) { return g.id === gid; }); });
+    orphanGids.forEach(function (gid) {
+        var list = byGid[gid].slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        html += '<div class="gmem-group">' +
+            '<div class="gmem-head"><div><span class="nm">' + escapeHtml(list[0].gname || '已解散的群') + '</span><span class="cnt">' + list.length + ' 段记忆</span></div>' +
+            '<button class="gmem-clear" data-gid="' + escapeHtml(gid) + '">清空</button></div>';
+        list.forEach(function (x) {
+            html += '<div class="gmem-item">' +
+                '<div class="tx">' + escapeHtml(String(x.text || '').slice(0, 300)) +
+                '<span class="tm">' + formatDateDisplay(x.ts) + '</span></div>' +
+                '<button class="gmem-del" data-id="' + escapeHtml(x.id) + '" title="删掉这段记忆">×</button>' +
+                '</div>';
+        });
+        html += '</div>';
+    });
+
+    panel.innerHTML = html;
+
+    panel.querySelectorAll('.gmem-del').forEach(function (btn) {
+        btn.onclick = function () {
+            var id = btn.dataset.id;
+            showConfirm('删除记忆', '删掉这一段群聊记忆？群消息还在，只是以后不会再记得这段。', function () {
+                writeGroupSums(readGroupSums().filter(function (x) { return x.id !== id; }));
+                renderGroupMemories();
+                showToast('已删除这段记忆');
+            });
+        };
+    });
+    panel.querySelectorAll('.gmem-clear').forEach(function (btn) {
+        btn.onclick = function () {
+            var gid = btn.dataset.gid;
+            showConfirm('清空这个群的记忆', '这个群的群聊摘要和底层记忆都会删掉，聊天记录本身不动。', function () {
+                writeGroupSums(readGroupSums().filter(function (x) { return x.gid !== gid; }));
+                try { localStorage.setItem('ds_group_mems_v1', JSON.stringify(readGroupMems().filter(function (m) { return m.gid !== gid; }))); } catch (e) {}
+                renderGroupMemories();
+                showToast('这个群的记忆已清空');
+            });
+        };
+    });
+}
+
 // ========== 主渲染 ==========
 function renderAll() {
+    if (currentTab === 'group') { renderGroupMemories(); return; }
     var role = getCurrentRole();
     if (!role) {
-        ['panelSummary', 'panelMemory'].forEach(function(id) {
+        ['panelSummary', 'panelMemory', 'panelGroup'].forEach(function(id) {
             var el = document.getElementById(id);
             if (el) el.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>未找到角色</p></div>';
         });
@@ -2310,6 +2428,7 @@ function renderAll() {
 
     if (currentTab === 'summary') renderSummary(role);
     else if (currentTab === 'memory') renderMemory(role);
+    else if (currentTab === 'group') renderGroupMemories();
 }
 
 // ========== Tab 切换 ==========
@@ -2330,6 +2449,8 @@ function setupTabs() {
             else if (currentTab === 'memory') {
                 selectedMemories = [];
                 renderMemory(role);
+            } else if (currentTab === 'group') {
+                renderGroupMemories();
             }
         });
     });
