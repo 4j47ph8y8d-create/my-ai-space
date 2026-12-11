@@ -16279,7 +16279,8 @@ async function generateAICommentForUserMoment(role, moment) {
         '4. 如果好友发了图片，你可以自然引用图片里的细节（说明你真的"看到"了）\n' +
         '5. 不要说「感谢分享」「写得真好」这种敷衍话\n' +
         '6. 直接输出评论内容，不要加任何前缀\n' +
-        '7. 不要用 emoji';
+        '7. 不要用 emoji\n' +
+        '8. 只输出最终评论正文，不要输出思考过程、分析、候选句或解释';
 
     var prompt = '【好友发的朋友圈】\n' +
         '文字：' + (moment.content || '（无文字）') + '\n' +
@@ -16287,9 +16288,9 @@ async function generateAICommentForUserMoment(role, moment) {
         '请直接评论：';
 
     try {
-        var reply = await callAIForMomentReply(sys, prompt, 500);
+        var reply = sanitizeMomentReplyText(await callAIForMomentReply(sys, prompt, 500));
         if (!reply || !reply.trim()) return null;
-        return reply.trim().replace(/^["「『]|["」』]$/g, '').trim();
+        return reply;
     } catch(e) {
         console.error('AI 生成评论失败:', e && e.message ? e.message : e);
         return null;
@@ -16449,7 +16450,8 @@ async function generateAIReplyForUserMomentReply(role, moment, userReply) {
         '2. 自然、口语化，简短（1-2 句话）\n' +
         '3. 不要说「感谢评论」这种机械回复\n' +
         '4. 直接输出评论内容，不要加任何前缀\n' +
-        '5. 不要用 emoji';
+        '5. 不要用 emoji\n' +
+        '6. 只输出最终评论正文，不要输出思考过程、分析、候选句或解释';
 
     var prompt = '【你评论过的朋友圈】\n' + (moment.content || '（图片动态）') + '\n\n' +
         '【评论区上下文】\n' + recentComments + '\n\n' +
@@ -16457,9 +16459,9 @@ async function generateAIReplyForUserMomentReply(role, moment, userReply) {
         '请直接回复：';
 
     try {
-        var reply = await callAIForMomentReply(sys, prompt, 500);
+        var reply = sanitizeMomentReplyText(await callAIForMomentReply(sys, prompt, 500));
         if (!reply || !reply.trim()) return null;
-        return reply.trim().replace(/^["「『]|["」』]$/g, '').trim();
+        return reply;
     } catch(e) {
         console.error('AI 二次回复失败:', e && e.message ? e.message : e);
         return null;
@@ -17126,21 +17128,32 @@ async function callAIForMomentReply(systemPrompt, userPrompt, maxTokens) {
     var controller = new AbortController();
     var timeoutId = setTimeout(function() { controller.abort(); }, 40000);
     try {
+        var reqBody = {
+            model: model,
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.9,
+            max_tokens: maxTokens || 1000
+        };
+        // 朋友圈评论/短任务不需要思考链；按主聊天同样的开关关掉，避免 reasoning 被当成正文
+        if (mode === 'direct') {
+            if (CONFIG.reasoningEffort === 'off') reqBody.thinking = { type: 'disabled' };
+            else reqBody.reasoning_effort = CONFIG.reasoningEffort || 'off';
+        } else if (mode === 'relay') {
+            if (CONFIG.relayThink === 'disabled') reqBody.thinking = { type: 'disabled' };
+            else if (CONFIG.relayThink === 'enabled') reqBody.thinking = { type: 'enabled' };
+        } else if (mode === 'websearch') {
+            reqBody.enable_thinking = false;
+        }
         var resp = await fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + apiKey
             },
-            body: JSON.stringify({
-                model: model,
-                messages: [
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userPrompt }
-                ],
-                temperature: 0.9,
-                max_tokens: maxTokens || 1000
-            }),
+            body: JSON.stringify(reqBody),
             signal: controller.signal,
             cache: 'no-store'
         });
@@ -17158,18 +17171,59 @@ async function callAIForMomentReply(systemPrompt, userPrompt, maxTokens) {
         var reasonTxt = msgObj.reasoning_content || '';
         var finishReason = data.choices[0].finish_reason || 'unknown';
         _lastMomentMeta = { finish: finishReason, reasonLen: reasonTxt.length, contentLen: content.length, msgKeys: msgObj ? Object.keys(msgObj).join(',') : '', head: String(content || reasonTxt).slice(0, 120) };
-        if (!content.trim() && reasonTxt.trim()) content = reasonTxt;  // 推理模型把草稿写在 reasoning_content 时兜底抽取
+        // 绝不能把 reasoning_content 当正文发出去；思考链只能用于诊断
         if (!content.trim()) {
             if (finishReason === 'length') {
                 throw new Error('token 不足被截断(finish=length, 思考' + reasonTxt.length + '字, 正文' + (msgObj.content || '').length + '字)');
             }
-            throw new Error('AI 返回内容为空（finish_reason: ' + finishReason + '）');
+            throw new Error('AI 只返回了思考链，正文为空（finish_reason: ' + finishReason + ', 思考' + reasonTxt.length + '字）');
         }
         return content;
     } catch(e) {
         clearTimeout(timeoutId);
         throw e;
     }
+}
+
+// ===== 朋友圈评论输出清洗：绝不能把思考链/分析草稿当评论 =====
+function looksLikeMomentReasoning(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/^(我们需要|用户要求|用户发|思考过程|思考|分析|推理|人设|这条评论|朋友圈评论|先看|先判断|最终输出|最终回复)/.test(t)) return true;
+    if (t.length >= 120) {
+        var hits = 0;
+        var keys = ['我们需要', '用户要求', '用户发', '思考过程', '分析', '推理', '人设', '候选', '最终输出', '朋友圈评论', '直接输出', '这条评论', '需要符合', '不能有动作神态旁白'];
+        for (var i = 0; i < keys.length; i++) {
+            if (t.indexOf(keys[i]) !== -1) hits++;
+        }
+        if (hits >= 3) return true;
+    }
+    return false;
+}
+
+function sanitizeMomentReplyText(text) {
+    var t = String(text || '').replace(/\r/g, '').trim();
+    if (!t) return '';
+    t = t.replace(/```[a-z]*\s*/gi, '').replace(/```/g, '').trim();
+
+    // 有“最终输出/最终回复”时，只保留它后面的最终答案
+    var finalMatch = t.match(/(?:最终(?:输出|回复|答案)|最终评论|回复内容)\s*[:：]\s*([\s\S]+)$/i);
+    if (finalMatch) t = finalMatch[1].trim();
+    t = t.replace(/^(?:好的[，,]\s*)?(?:最终(?:输出|回复|答案)|最终评论|回复内容)\s*[:：]\s*/i, '').trim();
+
+    // 仍像思考链时，尝试取最后一段引号里的候选句
+    if (looksLikeMomentReasoning(t)) {
+        var quotes = t.match(/[“"「『]([^”"」』]{2,80})[”"」』]/g);
+        if (quotes && quotes.length) {
+            var lastQuote = quotes[quotes.length - 1].replace(/^[“"「『]|[”"」』]$/g, '').trim();
+            if (lastQuote && !looksLikeMomentReasoning(lastQuote)) t = lastQuote;
+        }
+    }
+
+    t = t.replace(/^["「『]|["」』]$/g, '').trim();
+    t = t.replace(/[ \t]+/g, ' ').replace(/\n+/g, ' ').trim();
+    if (looksLikeMomentReasoning(t)) return '';
+    return t;
 }
 
 // ===== 后台主动发朋友圈（不用手动刷新，到点静默补一条）=====
@@ -17552,7 +17606,8 @@ async function generateAIReplyForComment(role, moment, userComment) {
         '3. 不要用「亲」「亲爱哒」这种腻歪称呼\n' +
         '4. 不要说「感谢你的评论」这种机械回复\n' +
         '5. 直接输出评论内容，不要加任何前缀\n' +
-        '6. 不要用 emoji';
+        '6. 不要用 emoji\n' +
+        '7. 只输出最终评论正文，不要输出思考过程、分析、候选句或解释';
 
     var prompt = '【你发的朋友圈】\n' + (moment.content || '（图片动态）') + '\n\n' +
         '【评论区已有内容】\n' + recentComments + '\n\n' +
@@ -17560,9 +17615,9 @@ async function generateAIReplyForComment(role, moment, userComment) {
         '请直接回复这条评论：';
 
     try {
-        var reply = await callAIForMomentReply(sys, prompt, 800);
-        if (!reply || !reply.trim()) { try { userComment._lastError = 'AI 返回空'; } catch(_) {} return null; }
-        return reply.trim().replace(/^["「『]|["」』]$/g, '').trim();
+        var reply = sanitizeMomentReplyText(await callAIForMomentReply(sys, prompt, 800));
+        if (!reply || !reply.trim()) { try { userComment._lastError = 'AI 返回空或只有思考链'; } catch(_) {} return null; }
+        return reply;
     } catch(e) {
         var emsg = e && e.message ? e.message : String(e);
         console.error('AI 生成回复失败:', emsg);
@@ -17948,6 +18003,8 @@ function isDirtyComment(c) {
     var contentStr = String(c.content || '');
     if (nameStr === 'NaN' || nameStr === 'undefined' || nameStr === 'null') return true;
     if (contentStr === 'NaN' || contentStr === 'undefined' || contentStr === 'null' || contentStr === '') return true;
+    // 已经落库的思考链评论：直接隐藏，不再展示
+    if (c.author === 'ai' && looksLikeMomentReasoning(contentStr)) return true;
     return false;
 }
 
